@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alaa Sultan Advanced Exam 3 — PgMP Exam Simulator</title>
+    <style>
+:root {
+    --p-blue: #004b8d;
+    --p-bg: #f5f5f5;
+    --p-light: #f0f7ff;
+    --p-selected: #cce0f5;
+    --p-footer: #cccccc;
+}
+body { background: var(--p-bg); color: #333; font-family: Arial, sans-serif; margin:0; padding:0; min-height: 100vh; }
+#startScreen, #scoreScreen { position: fixed; inset: 0; background: white; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#examScreen { display: none; flex-direction: column; min-height: 100vh; background: white; }
+.exam-header { position: sticky; top: 0; background: var(--p-blue); color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+.exam-header h2 { font-size: 0.9rem; margin: 0; text-transform: uppercase; }
+.exam-body { flex: 1; padding: 30px 20px 120px; max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.q-number { font-size: 1rem; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+.q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 30px; font-weight: 500; }
+.option-btn { display: flex; align-items: flex-start; padding: 15px; border: 1px solid transparent; background: white; cursor: pointer; width: 100%; text-align: left; margin-bottom: 2px; }
+.option-btn:hover { background: var(--p-light); }
+.option-btn.selected { background: var(--p-selected) !important; border: 1px solid var(--p-blue); }
+.opt-letter { min-width: 26px; height: 26px; border: 2px solid #555; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-weight: bold; font-size: 0.85rem; flex-shrink: 0; }
+.option-btn.selected .opt-letter { background: var(--p-blue); color: white; border-color: var(--p-blue); }
+.actions { position: fixed; bottom: 0; left: 0; right: 0; background: var(--p-footer); padding: 15px 30px; display: flex; justify-content: space-between; border-top: 1px solid #999; z-index: 500; }
+.btn-p { background: linear-gradient(to bottom, #fff, #e5e5e5); border: 1px solid #888; padding: 10px 25px; font-weight: bold; cursor: pointer; border-radius: 3px; font-size: 0.9rem; min-width: 100px; text-transform: uppercase; }
+.btn-next { color: var(--p-blue); border-color: var(--p-blue); }
+.review-q-card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 25px; text-align: left; width: 100%; box-sizing: border-box; }
+.review-opt { padding: 10px; margin: 5px 0; border-radius: 4px; border: 1px solid #eee; font-size: 0.95rem; display: flex; align-items: flex-start; gap: 10px; }
+.review-opt.is-correct { background: #e8f5e9; border-color: #66bb6a; font-weight: bold; }
+.review-opt.user-wrong { background: #ffebee; border-color: #ef5350; }
+.review-exp { margin-top: 15px; padding: 15px; background: #f8fafc; border-left: 4px solid var(--p-blue); font-size: 0.9rem; line-height: 1.6; color: #334155; }
+.status-tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; }
+.status-correct { background: #e8f5e9; color: #166534; }
+.status-wrong { background: #ffebee; color: #991b1b; }
+.score-big { font-size: 5rem; color: var(--p-blue); font-weight: 800; margin: 20px 0; }
+
+
+.btn-home:hover { background: rgba(255,255,255,0.3); border-color: white; }
+
+
+.music-toggle:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+
+.highlighted { background-color: yellow; }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+    <h1 style="margin-bottom:10px">Alaa Sultan Advanced Exam 3</h1>
+    <p style="color:#666; margin-bottom:30px">Choose assessment volume for Alaa Sultan Advanced Exam 3:</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:30px; width:100%; max-width:400px;">
+        <button class="btn-p" onclick="setCount(10)">10 Questions</button>
+        <button class="btn-p" onclick="setCount(25)">25 Questions</button>
+        <button class="btn-p" onclick="setCount(50)">50 Questions</button>
+        <button class="btn-p" onclick="setCount(175)">Full Exam</button>
+    </div>
+    <button class="btn-p" style="padding:15px 50px; background:var(--p-blue); color:white; border:none;" onclick="startExam()">Launch Exam</button><br><br><a href="index.html" class="btn-p" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid #ccc; color:#666; font-size:0.8rem;">← Return to Archive</a>
+</div>
+
+<div id="examScreen">
+    <div class="exam-header">
+        <h2>Alaa Sultan Advanced Exam 3</h2>
+        <button id="highlightBtn" class="music-toggle" onclick="applyHighlight()">Highlight</button><div id="timer" style="font-weight:bold">00:00:00</div>
+    </div>
+    <div class="exam-body">
+        <div id="qNumber" class="q-number"></div>
+        <div id="qText" class="q-text"></div>
+        <div id="options" class="options"></div>
+    </div>
+    <div class="actions">
+        <button class="btn-p" id="btnBack" onclick="prevQ()">Previous</button>
+        <button class="btn-p btn-next" id="btnNext" onclick="nextQ()">Next</button>
+    </div>
+</div>
+
+<div id="scoreScreen" style="display:none">
+    <h1 id="scoreHeading">Exam Result</h1>
+    <div class="score-big" id="finalScore">0%</div>
+    <div id="scoreMeta" style="margin-bottom:30px; text-align:center; font-size:1.1rem; line-height:1.6;"></div>
+    
+    <div style="display:flex; gap:10px; margin-bottom:40px">
+        <button class="btn-p" id="btnShowReview" onclick="showReview()">Review All</button>
+        <button class="btn-p" onclick="location.reload()">Restart</button>
+    </div>
+
+    <div id="reviewContainer" style="display:none; width:100%; max-width:800px; border-top:1px solid #ddd; padding-top:40px;">
+        <div id="reviewList"></div>
+        <button class="btn-p" style="width:100%; margin-top:20px" onclick="location.reload()">Start New Session</button>
+    </div>
+</div>
+
+<script>
+
+function applyHighlight() {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const selectedText = range.toString();
+        if (selectedText.length > 0) {
+            const span = document.createElement('span');
+            span.className = 'highlighted';
+            range.surroundContents(span);
+        }
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'j') {
+        e.preventDefault();
+        applyHighlight();
+    }
+});
+
+const ALL_QUESTIONS = [
+  {
+    "number": 1,
+    "q": "A utility company manages its capital improvement projects using engineers, project managers, and program managers. A new sponsor from the utility company assesses the capital improvement projects and decides to reorganize it into a program. They invite seven companies to discuss their approach to monitor and control the program and its constituent projects. Where should the program manager incorporate this input?",
+    "opts": [
+      "A.Program management plan",
+      "B.Vendor management matrix",
+      "C.Component project charters",
+      "D.Program risk management plan"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Program management plan. “The selected answer is the correct artifact because it is the integrated plan that coordinates how the program and its components will be managed, monitored, controlled, and governed. The scenario asks for the program-level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 2,
+    "q": "A program manager is developing a program management plan by integrating the plans of constituent projects. During this effort, the program manager learns that a resource is critical to more than one component and there is a time overlap for their availability. When creating the program resource management plan, what should the program manager do first?",
+    "opts": [
+      "A.Ask the human resource (HR) manager to hire an additional resource.",
+      "B.Analyze resource capacity and capability with component project managers.",
+      "C.Develop the program schedule in accordance with resource availability.",
+      "D.Revise the plan to ensure the allocation of all needed resources."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Analyze resource capacity and capability with component project managers.. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Analyze resource capacity and capability with component project managers. is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 3,
+    "q": "A global communications company’s cloud-based platform will host its video network using both on- and offshore teams. The program management office (PMO) assigns a program manager with little experience executing global initiatives. What should the program manager do to resolve competing resource needs within components that could impact the entire program’s overall delivery date?",
+    "opts": [
+      "A.Improve communications between component project managers so they can work together to perform resource leveling.",
+      "B.Require project managers to perform resource leveling in their schedules to automatically take into account availability and dependencies for key resources.",
+      "C.Optimize integration of the component projects by working with the project managers to align resource skill sets and availability to the program.",
+      "D.Revisit assignments on a weekly basis to manually level resources, thereby limiting burnout and preventing underutilization."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Optimize integration of the component projects by working with the project managers to align resource skill sets and availability to the program. This is directly supported by The Standard for Program Management, Fifth Edition, Page 193, Appendix X1.19, Program Resource Management Planning: The Standard says the program manager must balance the needs of components and analyze resource availability in terms of both capacity and capability, determining how resources should be allocated across components to avoid overcommitment or inadequate support. This maps closely to C: • Capability → resource skill sets • Capacity → resource availability • Across components → integration at program level There is also direct support in Page 168, Section 4.3.10, Program Resource Management: the program manager manages resources at the program level and works with component managers to balance program needs against resource availability. Shared resources across components should be managed so interdependencies do not cause delays in benefits delivery. Why not A? Better communication may help, but it leaves resource optimization primarily to the project managers. The Standard places responsibility on the program manager to optimize resources across components. Why not B? Resource leveling within individual project schedules is a component-level solution. The issue is competing resources across multiple components, requiring program-level integration and prioritization. Why not D? Weekly manual leveling is tactical and reactive. The Standard calls for systematic program-level analysis of resource capacity, capability, availability, conflicts, and allocation, not arbitrary weekly reassignment."
+  },
+  {
+    "number": 4,
+    "q": "A manufacturing company is redesigning various component projects that comprise a large customer-facing program. One of the component projects is payment of back-end rebates. There is disagreement between the marketing and sales teams on how much should be rebated. What should the program manager suggest be used as standard measurement criteria for the success of all constituent projects to meet stakeholder expectations?",
+    "opts": [
+      "A.Cost-benefit analysis, return on investment (ROI), and payback period",
+      "B.Actual cost (AC), planned value (PV), and earned value (EV)",
+      "C.Stakeholder engagement plan, risk management plan, and communications management plan",
+      "D.Needs analysis, feasibility study, and integrated benefits management plan"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Cost-benefit analysis, return on investment (ROI), and payback period. The question asks for standard measurement criteria for success across all constituent projects/components based on stakeholder expectations. This points to program-level benefits and business-value measurement, rather than project execution metrics or management plans. Reference — PgMP Examination Content Outline, Page 9, Domain II, Task 5: “Define standard measurement criteria, including key performance indicators, for success and review points for all constituent projects/components by analyzing stakeholder expectations and requirements...” The Fifth Edition reinforces this in Section 3.4.2, Benefits Analysis and Planning, pages 85–86. It states that the program establishes metrics and KPIs for monitoring benefits and that benefits analysis links benefits to financial expenditures and measurement criteria. Therefore, among the choices, A provides actual standardized business/financial measurement criteria: Cost-benefit analysis + ROI + payback period Why not B? AC, PV, and EV are project performance/EVM measures primarily concerned with cost and schedule performance, rather than overall constituent- project success against stakeholder/business expectations. Why not C? These are management plans, not measurement criteria. Why not D? Needs analysis and feasibility study are analysis techniques, while an integrated benefits management plan is a planning artifact. They are not a set of standardized success measures."
+  },
+  {
+    "number": 5,
+    "q": "A program manager assigns a project to a qualified project manager. The client rejects the project manager due to a lack of proper qualifications to manage such a project. What should the program manager do first to resolve this issue?",
+    "opts": [
+      "A.Apply competence assessment techniques.",
+      "B.Assign a different project manager to this project.",
+      "C.Reassess the project manager's qualifications.",
+      "D.Schedule a review meeting with the client."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Reassess the project manager's qualifications.. The question explicitly states that the program manager initially assigned a “qualified project manager.” The client then disputes that qualification. Therefore, before taking further action, the program manager should verify/reassess the project manager's qualifications against the project's specific requirements. The Fifth Edition establishes that the skills and competencies required can vary depending on the particular program or challenges involved; technical, business, and project management skills may differ according to the situation. Why C is better than A A. Apply competence assessment techniques could be used as a method during the reassessment, but the immediate action is to reassess the qualifications that the client has challenged. In other words: C = What should be done A = One technique that could help do it Why not D? Meeting with the client may follow, but first the program manager should verify the facts. Going into the meeting without confirming whether the assigned PM actually meets the project's qualification requirements would be premature."
+  },
+  {
+    "number": 6,
+    "q": "A municipal agency manages a city's water and wastewater infrastructure. A regulation requires the replacement of sewer lines throughout the city at a cost of US$2 billion over 30 years. The city has been managing this program with various program teams and has a project controls office in place to track projects separate from the program management team. A program manager is hired to standardize all deliverables from component projects under the program. What should the program manager do next?",
+    "opts": [
+      "A.Create a program performance analysis report.",
+      "B.Establish a program management office (PMO).",
+      "C.Develop a stakeholder register.",
+      "D.Develop a program management framework."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Develop a program management framework. The decisive clue is that the program manager is hired specifically to “standardize all deliverables from component projects under the program.” This is fundamentally about establishing a common framework, functions, processes, and controls for the program components. The strongest supporting statement is in The Standard for Program Management, Fifth Edition, pp. 123–124, Section 3.6.2.4 — Program Manager: “Program managers are responsible for defining the framework, functions, and processes by which their program’s components will be monitored and managed.” That maps directly to D. Why D is better than B B. Establish a PMO is tempting because the Standard says a PMO can standardize governance processes, methodologies, standards, and documents. However, the Standard does not require a PMO to achieve this. In fact, it explicitly says: “Some organizations opt not to have formally defined program management offices.” It also says that PMO functions can be delegated directly to individual program managers. The scenario already has a project controls office, and the program manager's assignment is to establish consistency across the existing program structure. Creating another organizational office is therefore not necessarily the next step."
+  },
+  {
+    "number": 7,
+    "q": "The program sponsor requests that a junior project manager take over a complex component project as a professional development opportunity. The component project currently has several senior subject matter experts (SMEs) working on it and also has dependencies with other large projects to deliver key benefits to the organization. The junior project manager is both excited and concerned about the assignment and decides the best next step is to:",
+    "opts": [
+      "A.Request a meeting with the project sponsor to discuss the project and ensure they are qualified.",
+      "B.Accept the assignment as a challenge and an opportunity to acquire new skills and seek advice from a senior project manager.",
+      "C.Begin work on the project immediately to determine the important skill gaps and then request professional training.",
+      "D.Meet with the project team to share that they cannot accept the assignment because there is too much risk."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Accept the assignment as a challenge and an opportunity to acquire new skills and seek advice from a senior project manager. The question emphasizes that this is a professional development opportunity. The junior PM is concerned because the component is complex, has senior SMEs, and has important dependencies. The best response is therefore to accept the developmental opportunity while obtaining mentoring/support from an experienced project manager. Supporting statement — The Standard for Program Management, Fifth Edition, p. 123, Section 3.6.2.4 The Standard identifies coaching and mentoring project managers and other component managers as a program management responsibility. This directly supports the mentoring aspect of B. The Standard also recognizes that required expertise varies with the complexity and challenges involved and may include advanced project management skills needed for complex situations. Why not A? The sponsor has already intentionally assigned the junior PM as a development opportunity. Going back to establish whether the PM is already fully qualified undermines the developmental purpose of the assignment. Why not C? Starting immediately and identifying skill gaps afterward is unnecessarily reactive. The PM already recognizes the complexity and can seek mentoring from the beginning. Why not D? Simply refusing because the project is risky eliminates the intended professional development opportunity. Risk should be managed with appropriate support rather than automatically avoided."
+  },
+  {
+    "number": 8,
+    "q": "An IT-related program has a critical team in a region experiencing a crisis. Due to uncertainty about the region’s changing environment, the company’s senior leadership asks the program manager to decrease dependencies on the critical team. What should the program manager do first to mitigate the impacts of this request?",
+    "opts": [
+      "A.Revisit the program management plan to clearly identify how decreasing critical team dependencies will impact component projects.",
+      "B.Meet with the steering committee to request assistance and influence in obtaining additional resources.",
+      "C.Update the procurement management plan and begin the request for proposal (RFP) process to replace the critical team by staff augmentation.",
+      "D.Level resources and empower the critical team to complete its work before regional instability impacts its efforts."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Revisit the program management plan to clearly identify how decreasing critical team dependencies will impact component projects.. “The selected answer is appropriate because it uses the integrated plan that coordinates how the program and its components will be managed, monitored, controlled, and governed. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 9,
+    "q": "A new performance financial system is delivered to all business entities on time following a 1-year implementation program. After 6 months of utilization, the global finance department, one of the main beneficiaries of the program, determines that the quality and level of granularity of the financial data is not sufficient for them to analyze the key performance indicators (KPIs) defined. Additionally, the global finance department is missing the analytical tools required to understand the causes of unsuitability. To address these shortcomings, the global finance department submits a request for a follow-up initiative through the process defined by which of the following documents?",
+    "opts": [
+      "A.Benefits sustainment plan",
+      "B.Benefits management plan",
+      "C.Benefits register",
+      "D.Benefits transition plan"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Benefits management plan. “The selected answer is appropriate because it uses the plan that defines how benefits will be identified, analyzed, delivered, measured, transitioned, and sustained. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 10,
+    "q": "Company A has been acquired by company B. All the programs and initiatives under company A now follow company B's organizational strategic goals. What should a program manager do to ensure that the program meets the organization's strategic goals?",
+    "opts": [
+      "A.Manage the program delivery phase.",
+      "B.Analyze the benefits management plan.",
+      "C.Engage the program steering committee.",
+      "D.Assess the program benefits schedule."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Engage the program steering committee.. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Engage the program steering committee. is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 11,
+    "q": "A nonprofit organization launched a program to reduce its dependence on regularly decreasing government funding sources. This program’s goal was to pay 50% of its operating expenses by selling its services to the for-profit sector. After 3 years, the goal was reached, deemed complete, and transitioned to operations. Eighteen months later, the organization discovers that its dependence on government funds has now increased to 80%, even though its operating budget has largely stayed the same. What should the program manager have done to avoid the issue of program benefits being unrealized after more than 1 year of implementation?",
+    "opts": [
+      "A.Had the operations manager follow the benefits management plan",
+      "B.Utilized schedule compression techniques to deliver value sooner",
+      "C.Worked with the operations department after the program was transitioned",
+      "D.Developed program transition and benefits sustainment plans as part of the transition to operations"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Developed program transition and benefits sustainment plans as part of the transition to operations. “The selected answer is appropriate because it uses the plan for maintaining realized benefits after transition to operations. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 12,
+    "q": "A multinational organization is centralizing its IT infrastructure, which is spread across 16 countries. The organization will embark on a transformation journey that encompasses three main areas: 1. Assessing which technology/tooling should be retained for the target data center. 2. Establishing a common set of processes supporting the new way of delivering services. 3. Revising human resources (HR) processes to account for the new improved services for employees in the various countries. The assigned program manager is preparing the business case for the program. Which document should be present in the program manager’s business case?",
+    "opts": [
+      "A.A detailed plan showing dependencies among the constituent projects",
+      "B.A comprehensive analysis of the different compensation packages offered in the 16 countries",
+      "C.An inventory detailing all physical and logical components in place and the employees in scope",
+      "D.A cost-benefit analysis of the different scenarios, presenting their respective contributions"
+    ],
+    "correct": [
+      "D",
+      "A"
+    ],
+    "explanation": "The correct answers are D, A: D: A cost-benefit analysis of the different scenarios, presenting their respective contributions; A: A detailed plan showing dependencies among the constituent projects. “The program must remain aligned with organizational strategy and continue to justify the value it is expected to deliver. A cost-benefit analysis of the different scenarios, presenting their respective contributions is the best answer because it connects the decision to strategic intent and program authorization rather than focusing only on component execution details.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 13,
+    "q": "During the steering committee meeting, the program manager shares the customer tests results. When should a program manager approve the closure of a component project?",
+    "opts": [
+      "A.When acceptance criteria of the project are met",
+      "B.When the project has delivered the project benefits",
+      "C.When program deliverables are complete",
+      "D.When project deliverables are complete"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: When acceptance criteria of the project are met. “Closing or transitioning a program or component requires more than finishing work; acceptance, ownership, knowledge transfer, and benefit sustainment must be secured. When acceptance criteria of the project are met best supports an orderly transition and continued realization of outcomes after the delivery organization exits.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 14,
+    "q": "A program completes all component projects and all identified benefits are being delivered. However, the program sponsor is concerned that long-term benefits may not meet organizational performance parameters. What can the program manager do to address the program sponsor's concern?",
+    "opts": [
+      "A.Send the benefits management plan to the program sponsor for review.",
+      "B.Review the benefits sustainment plan with the component managers.",
+      "C.Set up a meeting with the sponsor to review the benefits transition plan.",
+      "D.Review the benefits register and check for the benefits requested."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Review the benefits sustainment plan with the component managers.. “The selected answer is appropriate because it uses the plan for maintaining realized benefits after transition to operations. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 15,
+    "q": "A program manager is leading a program introducing a new customer relationship management solution. As the program progresses, the sponsor and other stakeholders are satisfied with the pace of the program's performance. A stakeholder from the sales department now requests a new feature to integrate the platform with another application. The program manager advises that this is out of scope and requests additional funding via the formal change management process, and the new scope is approved. What should the program manager do next?",
+    "opts": [
+      "A.Secure additional approvals from senior stakeholders.",
+      "B.Assign a new project manager to own the delivery of the new project.",
+      "C.Redefine the priorities of the existing program components.",
+      "D.Cancel an existing component and reallocate resources to the new project."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Cancel an existing component and reallocate resources to the new project.. “An approved or proposed change must be assessed for its integrated effect on components, schedule, resources, risks, benefits, and strategic alignment. Cancel an existing component and reallocate resources to the new project. is the best choice because it follows the program-level change process and coordinates the consequences before downstream implementation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 16,
+    "q": "A program manager is assigned to a large cross-functional program that includes five different technologies and multiple workstreams. Some potential stakeholders have conflicting program expectations. What should the program manager do next?",
+    "opts": [
+      "A.Send out satisfaction surveys and document the results in the program's stakeholder engagement plan.",
+      "B.Update the stakeholder register to document stakeholders’ positions relative to the program.",
+      "C.Document stakeholder expectations in the program’s risk register to determine their influence.",
+      "D.Share the approved program business case with key stakeholders and conduct interviews with them."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Update the stakeholder register to document stakeholders’ positions relative to the program.. “The selected answer is appropriate because it uses the record of stakeholder identities, interests, influence, expectations, and positions. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 17,
+    "q": "A program is in the closing phase and is preparing to start delivering benefits to stakeholders. The stakeholders did not receive adequate information to sustain the program once in operations and are concerned the program will fail once the program team exits. What should the program sponsor do?",
+    "opts": [
+      "A.Direct the operations manager to allocate a: resource to the program to ensure that knowledge transfer and process development occur before closure.",
+      "B.Direct the program manager to review the necessary plans to ensure benefits can be transitioned and sustained after program closure.",
+      "C.Direct the program manager to assess the impact of this change and follow the established change management process.",
+      "D.Direct the operations manager to allocate the necessary resources to establish proper plans for accepting the benefits and processes after program closure."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Direct the program manager to review the necessary plans to ensure benefits can be transitioned and sustained after program closure.. “Closing or transitioning a program or component requires more than finishing work; acceptance, ownership, knowledge transfer, and benefit sustainment must be secured. Direct the program manager to review the necessary plans to ensure benefits can be transitioned and sustained after program closure. best supports an orderly transition and continued realization of outcomes after the delivery organization exits.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 18,
+    "q": "A program has several components and operations activities embedded within its scope. At the beginning of the definition phase, a program manager needs to consider risk throughout the program along with the interdependencies with the operational activities. Knowing the impact can be much larger than the program itself, what should the program manager do to ensure that operations is included in the program risk management activities?",
+    "opts": [
+      "A.Create a program risk management strategy that: includes operations",
+      "B.Conduct a program risk assessment to determine where help is needed",
+      "C.Ensure that a program performance report is sent to operations stakeholders",
+      "D.Develop a program risk response strategy to address operational concerns"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Create a program risk management strategy that: includes operations. “The selected answer is appropriate because it uses the framework for how program risks will be identified, analyzed, responded to, monitored, and escalated. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 19,
+    "q": "A financial company is transitioning to a new billing system and is approaching completion. Before the transition starts, a mandatory requirement must be met to check on some program performance metrics. To address this requirement, a phase- gate review has been scheduled for the following month. In preparation for this important review, what can the program manager do to ensure the program is on track to meet the requirements?",
+    "opts": [
+      "A.Schedule a health check to review key performance indicators (KPIs)",
+      "B.Schedule a health check to review the program governance plan",
+      "C.Schedule a health check to review the benefits management plan",
+      "D.Schedule a health check to review benefits realization and issue logs"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Schedule a health check to review key performance indicators (KPIs). “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Schedule a health check to review key performance indicators (KPIs) is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 20,
+    "q": "A program manager is initiating a cross-industry program comprised of several projects. Due to multiple constraints and the complex nature of different industrial requirements, the investors hold a conservative attitude regarding the program risks. What should the program manager do when developing the program risk strategy?",
+    "opts": [
+      "A.Encourage the stakeholders to be optimistic and set higher thresholds due to sufficient reserve funding",
+      "B.Set lower risk thresholds based on the: stakeholders' risk preference and organizational risk appetite after risk assessment",
+      "C.Establish the risk thresholds based on the differences among the stakeholders’ preferences recorded in the program risk response strategy",
+      "D.Identify each risk based on the risk thresholds grounded into a number of criteria set in the program risk response strategy"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Set lower risk thresholds based on the: stakeholders' risk preference and organizational risk appetite after risk assessment. “The selected answer is appropriate because it uses the decision boundaries that determine acceptable variation and when escalation or corrective action is required. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 21,
+    "q": "A program manager for a multiyear software development program following an agile approach has identified several program risks and assigned them to the appropriate component teams for mitigation. The program manager notices that some of the teams are not following the risk management plan and are not reporting the status of their risk responses. What should the program manager do next?",
+    "opts": [
+      "A.Change the risk management plan to allow more flexibility and autonomy for the component teams.",
+      "B.Conduct a program risk audit and review the risk register to ensure alignment and accountability",
+      "C.Escalate the issue to the program sponsor and request that the risk management plan be enforced",
+      "D.Accept the issue as long as the program deliverables are not affected by the risks"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Conduct a program risk audit and review the risk register to ensure alignment and accountability. “The selected answer is appropriate because it uses the living record of identified risks, owners, analysis, responses, triggers, and status. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 22,
+    "q": "During the delivery phase of a program, a program manager found opportunities to improve benefits by initiating multiple components within the current program structure. What should the program manager do next?",
+    "opts": [
+      "A.Present the new opportunities to the program governance board for approval to initiate",
+      "B.Assess the new and current components per the current program prioritization",
+      "C.List the program's components by teams as they are needed to maximize benefits",
+      "D.Determine the required resource allocation and interdependencies to initiate the components"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Present the new opportunities to the program governance board for approval to initiate. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Present the new opportunities to the program governance board for approval to initiate is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 23,
+    "q": "A program manager is kicking off a new program in a company. The program team is comprised of team members with less than 1 year of experience. What can the program manager do to help prevent lack of experience from impacting benefits delivery?",
+    "opts": [
+      "A.Ask senior team members to mentor the junior team members",
+      "B.Record the risk in the program risk register and begin work on high-risk projects",
+      "C.Ask the program sponsor to extend the delivery schedule to reduce risk",
+      "D.Engage with the team members to provide coaching and training"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Engage with the team members to provide coaching and training. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Engage with the team members to provide coaching and training is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 24,
+    "q": "A program has had a history of difficulties reaching agreements on scope priorities among its agile component projects. What should the program manager do proactively to help resolve this unproductive pattern?",
+    "opts": [
+      "A.Work with Scrum leads to facilitate better decisions",
+      "B.Play the role of mediator for program scope",
+      "C.Negotiate with product owners and agile teams to align with objectives",
+      "D.Engage stakeholders to develop a stakeholder engagement matrix."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Negotiate with product owners and agile teams to align with objectives. “In an agile environment, the program manager enables alignment across autonomous teams while preserving value focus and collaborative decision making. Negotiate with product owners and agile teams to align with objectives is best because it facilitates shared alignment with program objectives instead of imposing centralized control over team-level delivery choices.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 25,
+    "q": "A program is in the formulation phase. A program manager needs to document major program milestones that highlight the realized benefits for the stakeholder community. Which document should the program manager reference to create this artifact?",
+    "opts": [
+      "A.Program integrated master schedule",
+      "B.Roll up of component project schedules",
+      "C.Benefits management plan and register",
+      "D.Program schedule management plan"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Benefits management plan and register. “The selected answer is the correct artifact because it is the plan that defines how benefits will be identified, analyzed, delivered, measured, transitioned, and sustained. The scenario asks for the program-level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 26,
+    "q": "A program team consists of team members with strong personalities. Recently, two low- performing project managers have been very rude with each other and this behavior has started affecting other team members. What should the program manager do first to address the situation?",
+    "opts": [
+      "A.Lead the team by understanding and addressing the issues amongst the project managers",
+      "B.Highlight the issues in a team meeting and reprimand the project managers during the meeting",
+      "C.Organize an empathy session and technical training for the project managers",
+      "D.Replace the project managers to avoid distracting the program's progress"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Lead the team by understanding and addressing the issues amongst the project managers. “Program leadership emphasizes collaboration, coaching, conflict resolution, and creating conditions in which teams can perform effectively. Lead the team by understanding and addressing the issues amongst the project managers addresses the underlying people issue directly and constructively rather than using punitive action or escalation before the manager has attempted to resolve it.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 27,
+    "q": "A program manager is starting a new program and developing a strategy to ensure stakeholders are informed of ongoing program activities over the life cycle. What is a key component of this strategy?",
+    "opts": [
+      "A.Frequency and depth of program information",
+      "B.Collection and distribution of program information",
+      "C.Engagement needs of the program stakeholders",
+      "D.Influence and interest of program stakeholders"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Engagement needs of the program stakeholders. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Engagement needs of the program stakeholders addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 28,
+    "q": "The program components have been completed, and the program manager needs to capture and validate benefits delivery. What should the program manager do next?",
+    "opts": [
+      "A.Modify the program master schedule",
+      "B.Consult the benefit management plan",
+      "C.Update the program roadmap",
+      "D.Review and update the benefit register"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Review and update the benefit register. “The selected answer is appropriate because it uses the record used to track identified benefits, measures, owners, status, and realization progress. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 29,
+    "q": "A program manager is leading a software development program. The program sponsor asked the program manager to accelerate delivery so the company can realize revenue sooner. What should the program manager do?",
+    "opts": [
+      "A.Review the components and prioritize key features that are aligned with strategic objectives",
+      "B.Explain that the current software release plan is aligned with the needs of the intended users",
+      "C.Share the schedule and explain the compression risk is above established thresholds",
+      "D.Identify the key components and prioritize features that require the least amount of effort"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Review the components and prioritize key features that are aligned with strategic objectives. “The program must remain aligned with organizational strategy and continue to justify the value it is expected to deliver. Review the components and prioritize key features that are aligned with strategic objectives is the best answer because it connects the decision to strategic intent and program authorization rather than focusing only on component execution details.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 30,
+    "q": "A program client reports quality issues with components that have been delivered and requests changes to address those concerns. How should the program manager address the complaints?",
+    "opts": [
+      "A.Start the program escalation process because the customer complained",
+      "B.Follow the program change procedure to implement changes the customer has requested",
+      "C.Review the program governance plan for the next steps to address this concern",
+      "D.Determine where the quality variance originated to best address the concern"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Determine where the quality variance originated to best address the concern. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Determine where the quality variance originated to best address the concern is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 31,
+    "q": "A program has a number of risks that directly impact program benefits. The governance associated with risk management needs to be strong to ensure program benefits are realized. Which two artifacts should the program manager review and reinforce to enable strong, effective risk management and governance to deliver program benefits? (Choose two.) Risk register and issue log",
+    "opts": [
+      "A.Program change control",
+      "B.Tolerance and threshold levels",
+      "C.An escalation matrix",
+      "D.Program charter"
+    ],
+    "correct": [
+      "C",
+      "D"
+    ],
+    "explanation": "The correct answers are C, D: C: Tolerance and threshold levels; D: An escalation matrix. “Effective risk governance requires both clear decision boundaries and a defined route for escalation. Tolerance and threshold levels establish when risk exposure or performance variance exceeds delegated authority, while the escalation matrix identifies who must receive and decide on matters beyond those limits. Together, these two artifacts create the control and accountability needed to protect program benefits.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 32,
+    "q": "The program manager determines that some component project managers are not effectively managing their projects due to communication issues. What should the program manager do?",
+    "opts": [
+      "A.Establish a transparent program environment",
+      "B.Instruct the project managers to address the concerns",
+      "C.Share the issue with the program sponsor",
+      "D.Update the project's key performance indicators (KPI)"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Establish a transparent program environment. “Program leadership emphasizes collaboration, coaching, conflict resolution, and creating conditions in which teams can perform effectively. Establish a transparent program environment addresses the underlying people issue directly and constructively rather than using punitive action or escalation before the manager has attempted to resolve it.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 33,
+    "q": "A program manager has taken over a program in progress for several years. During a program governance review, the new program manager realizes that several projects do not have key performance indicators (KPIs). What should the program manager do?",
+    "opts": [
+      "A.Develop a benefits management plan",
+      "B.Align the benefits with the strategic objectives",
+      "C.Ensure that the projects are delivering value",
+      "D.Develop a key performance indicator dashboard"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Develop a key performance indicator dashboard. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Develop a key performance indicator dashboard is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 34,
+    "q": "A program sponsor and a program manager are working together to determine which components to include in a program to deliver the maximum benefits and value to an organization. The interdependencies among the components need to be fully understood. What action should the program sponsor and program manager take regarding component selection?",
+    "opts": [
+      "A.Align the components' efforts to the organizational strategy and the components' business cases",
+      "B.Monitor benefits realization to ensure they remain strategically aligned to the organization's goals",
+      "C.Optimize the components' path to achieving the benefits and providing value to the organization",
+      "D.Define the outputs and outcomes of the components that will contribute to the delivery of benefits"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Optimize the components' path to achieving the benefits and providing value to the organization. “Program management is driven by the realization and sustainment of benefits, not simply by completion of component deliverables. Optimize the components' path to achieving the benefits and providing value to the organization best connects the scenario to measurable outcomes, ownership, timing, or sustainment of benefits and therefore supports continued alignment with organizational value.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 35,
+    "q": "A program manager for a sustainability program that aims to reduce carbon emissions and waste generation has implemented a program-level continuous improvement process that involves engaging stakeholders, benchmarking performance, and implementing best practices. The program manager encountered some resistance and challenges from some of the key stakeholders who were reluctant to change their behaviors and processes. What should the program manager do next to address these challenges?",
+    "opts": [
+      "A.Negotiate incentives or penalties with the stakeholders to motivate change",
+      "B.Provide coaching and training to the stakeholders to facilitate change",
+      "C.Reassess the stakeholder analysis and communications plan to address their concerns",
+      "D.Escalate the issue to the program sponsor and request intervention"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Reassess the stakeholder analysis and communications plan to address their concerns. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Reassess the stakeholder analysis and communications plan to address their concerns addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 36,
+    "q": "A program consists of four projects and three of those projects are executed by an outsourcing company as it requires specialized skills that are only available with the outsourcing company. The program is considered high risk as the organization has never implemented such a program before. During the initial executive steering committee meeting, one of the key influential stakeholders has concerns regarding the risk management process for this program. What should the program manager do to alleviate the stakeholder’s concerns?",
+    "opts": [
+      "A.Ask the project managers to set up weekly sessions with the stakeholder to review project risks",
+      "B.Schedule a meeting with all stakeholders to understand their risk concerns more in depth",
+      "C.Provide weekly progress updates to the stakeholder that include insights into the risk register",
+      "D.Share the program risk register with the stakeholder and explain how it is monitored"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Schedule a meeting with all stakeholders to understand their risk concerns more in depth. “Program risk management is integrated across components and focuses on threats and opportunities that can affect program objectives and benefits. Schedule a meeting with all stakeholders to understand their risk concerns more in depth is the strongest choice because it follows the established risk process and preserves accountability for analysis, response, monitoring, and escalation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 37,
+    "q": "A new program manager has been assigned to an existing program. While reviewing the benefits initially mapped to the program components, the program manager finds that some quality key performance indicators (KPIs) are not meeting the measurements. Some critical deliverables are due in a few weeks, and the program and benefits will be impacted if no action is taken. In which phase of the program is the program manager currently?",
+    "opts": [
+      "A.Benefits analysis and planning",
+      "B.Program definition phase",
+      "C.Benefits delivery",
+      "D.Program audit"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Benefits delivery. “Program management is driven by the realization and sustainment of benefits, not simply by completion of component deliverables. Benefits delivery best connects the scenario to measurable outcomes, ownership, timing, or sustainment of benefits and therefore supports continued alignment with organizational value.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 38,
+    "q": "An experienced program manager is leading an international program and is mandated to enforce published industrial standards. Several professional key stakeholders are reluctant to accept the program manager's authority. These individuals seek to usurp the program manager's authority by convincing the program sponsor to agree that their permission and approval for all program work are required. What should the program manager do first?",
+    "opts": [
+      "A.Meet with the program sponsor and stakeholders to clarify the importance of aligning with the industrial standards",
+      "B.Compromise for the good of the program due to the stakeholders' level of influence",
+      "C.Acquire the program sponsor’s support and reinforcement of the mandate for following the industrial standards",
+      "D.Demonstrate the benefit of the program's alignment by sharing the industrial standards with all stakeholders"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Meet with the program sponsor and stakeholders to clarify the importance of aligning with the industrial standards. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Meet with the program sponsor and stakeholders to clarify the importance of aligning with the industrial standards addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 39,
+    "q": "A program manager is leading an overseas bullet train program across multiple countries. The program has been successful for a long time owing to the program team's technical expertise and rigorous planning. However, one country's terrain is complex and its mountains are steep which will increase the risk for the whole program. What should the program manager advise the program sponsor to do?",
+    "opts": [
+      "A.Ask the program team to delegate more decision- making in this situation",
+      "B.Require the program team to monitor progress and success more diligently",
+      "C.Respond to foreseen risks and activate the program contingency reserves",
+      "D.Include a higher frequency of health checks in the program governance plan"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Respond to foreseen risks and activate the program contingency reserves. “Program risk management is integrated across components and focuses on threats and opportunities that can affect program objectives and benefits. Respond to foreseen risks and activate the program contingency reserves is the strongest choice because it follows the established risk process and preserves accountability for analysis, response, monitoring, and escalation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 40,
+    "q": "A program sponsor is concerned that a program investment may not realize the promised benefits. What should the program manager do to show the program sponsor that the program is delivering the defined benefits?",
+    "opts": [
+      "A.Review the benefits realization plan with the program sponsor",
+      "B.Document progress in the benefits register and share it with the program sponsor",
+      "C.Evaluate the opportunities and threats affecting benefits",
+      "D.Confirm that the program benefits are aligned with the strategic objectives"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Document progress in the benefits register and share it with the program sponsor. “The selected answer is appropriate because it uses the record used to track identified benefits, measures, owners, status, and realization progress. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 41,
+    "q": "Recent increments in a software development program have failed testing protocols. The program sponsor is becoming concerned with this pattern because it has resulted in increased costs and delayed schedules. What should the program manager do to prevent this from recurring?",
+    "opts": [
+      "A.Ask the program sponsor for more budget and an improved schedule to accommodate failures",
+      "B.Inform team members that protocol nonconformance will result in program cancellation",
+      "C.Retrain all team members on proper program processes and procedures",
+      "D.Replace the software manager with someone who will follow protocols"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Retrain all team members on proper program processes and procedures. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Retrain all team members on proper program processes and procedures is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 42,
+    "q": "The organization has authorized a merger and acquisition (M&A) program. During the planning phase, the program manager scheduled an online M&A training course for the 5 project managers. After the planning exercise is completed, one of the project managers informs the program manager that the training course is not needed because the project manager will apply project management best practices from many years of industry experience. How should the program manager handle the situation?",
+    "opts": [
+      "A.Escalate to the request to Human Resources (HR)",
+      "B.Approve an exception for the project manager to skip training",
+      "C.Request the project manager assist with the training session",
+      "D.Require all project managers to take the training"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Require all project managers to take the training. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Require all project managers to take the training is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 43,
+    "q": "A program manager has been directed to validate selected projects for alignment with organizational strategy. How should the program manager proceed?",
+    "opts": [
+      "A.Create and update the program mandate",
+      "B.Revise and validate the program charter",
+      "C.Update each component business case",
+      "D.Review alignment with the organizational strategic plan"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Review alignment with the organizational strategic plan. “The program must remain aligned with organizational strategy and continue to justify the value it is expected to deliver. Review alignment with the organizational strategic plan is the best answer because it connects the decision to strategic intent and program authorization rather than focusing only on component execution details.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 44,
+    "q": "A program manager of a large infrastructure program that follows a predictive approach has prepared a program status report for senior management and other key stakeholders. The report contains information on the program scope, schedule, cost, quality, risks issues, and benefits. How should the program manager present this report to the stakeholders?",
+    "opts": [
+      "A.Send the report to all stakeholders via email and ask them to respond with any questions or comments",
+      "B.Schedule a meeting with all stakeholders and present the report using slides and charts",
+      "C.Publish the report on the program website and notify the stakeholders via email",
+      "D.Customize reports for each stakeholder group and communicate using the appropriate method"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Customize reports for each stakeholder group and communicate using the appropriate method. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Customize reports for each stakeholder group and communicate using the appropriate method addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 45,
+    "q": "An organizational leader in a company has initiated a new service offering after reviewing the latest marketing report that revealed a strategic opportunity for the company. A new program is approved with several projects aligned under this program. How should the program manager assess the health of the program?",
+    "opts": [
+      "A.Schedule within the program governance plan",
+      "B.Communicate through the program benefits plan",
+      "C.Review health metrics during a program steering committee meeting",
+      "D.Provide dashboard communication to stakeholders"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Review health metrics during a program steering committee meeting. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Review health metrics during a program steering committee meeting is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 46,
+    "q": "A program sponsor instructs a program manager to quantify and document measurable outcomes for the stakeholder community to avoid future risks related to unclear benefits delivery. What should the program manager do for the program sponsor?",
+    "opts": [
+      "A.Ask the program sponsor to share objectives",
+      "B.Update the program governance plan",
+      "C.Create key performance indicators (KPIs)",
+      "D.Brainstorm objectives with the stakeholders"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Create key performance indicators (KPIs). “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Create key performance indicators (KPIs) is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 47,
+    "q": "A program manager is working on a complex media program with multiple simultaneous ongoing projects. Suddenly, a proposed scope change to one of the projects was approved, which then resulted in rebaselining its schedule. Given the dependencies among the projects, another project in the program will need to be rebaselined. The program manager notified the relevant stakeholders about the revision and some have asked questions regarding the rebaselining. What should the program manager do next?",
+    "opts": [
+      "A.Capture and publish the stakeholders’ questions and answers",
+      "B.Require project managers to meet with stakeholders to listen to their concerns and answer questions",
+      "C.Conduct a meeting with the stakeholders to update the program’s major milestones and master schedule",
+      "D.Follow the approved program communication and benefits strategy"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Follow the approved program communication and benefits strategy. “Program management is driven by the realization and sustainment of benefits, not simply by completion of component deliverables. Follow the approved program communication and benefits strategy best connects the scenario to measurable outcomes, ownership, timing, or sustainment of benefits and therefore supports continued alignment with organizational value.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 48,
+    "q": "A program manager is under pressure to meet a critical delivery date. The team realizes the risk of a schedule slip, which is creating stress and discord among team members. What should the program manager do to get the team members back on track?",
+    "opts": [
+      "A.Record the risk in the program risk register and continue delivery efforts",
+      "B.Ask the program sponsor to extend the product delivery deadline",
+      "C.Communicate expectations and establish clear processes",
+      "D.Refer the disgruntled team members to human resources (HR)"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Communicate expectations and establish clear processes. “Program leadership emphasizes collaboration, coaching, conflict resolution, and creating conditions in which teams can perform effectively. Communicate expectations and establish clear processes addresses the underlying people issue directly and constructively rather than using punitive action or escalation before the manager has attempted to resolve it.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 49,
+    "q": "A new program component depends on an external provider that has shown a lack of commitment in the past. The component is on the critical path and the program manager wants to avoid as many risks as possible. What should the program manager do?",
+    "opts": [
+      "A.Use the provider but move the component off the critical path to avoid risks",
+      "B.Cancel the component to eliminate all the potential risks by avoiding dependency of the provider",
+      "C.Ask the customer to be in charge of managing the relationship with the provider",
+      "D.Establish frequent reviews with the provider to monitor potential risks"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Establish frequent reviews with the provider to monitor potential risks. “Program risk management is integrated across components and focuses on threats and opportunities that can affect program objectives and benefits. Establish frequent reviews with the provider to monitor potential risks is the strongest choice because it follows the established risk process and preserves accountability for analysis, response, monitoring, and escalation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 50,
+    "q": "The portfolio manager believes there is an opportunity to create a new product offering creates a new program to bring the capability to market. The business case was approved by the sponsor. What should the program manager do next?",
+    "opts": [
+      "A.Develop the program charter",
+      "B.Update the program roadmap",
+      "C.Create the benefits plan",
+      "D.Establish the strategic plan"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Develop the program charter. “The selected answer is appropriate because it uses the authorization and high-level alignment document that establishes program purpose, objectives, scope, authority, and strategic intent. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 51,
+    "q": "A program manager for an extensive healthcare program that aims to improve patient safety and satisfaction has developed a benefits realization plan that outlines the expected benefits and their owners, metrics, and timelines. How should the program manager communicate this plan to the stakeholders?",
+    "opts": [
+      "A.Send the stakeholders a copy of the plan and request feedback",
+      "B.Create a video for the stakeholders that showcases the plan and its benefits",
+      "C.Present to the stakeholders a summary of the plan and highlight the key points",
+      "D.Invite the stakeholders to a workshop to explain the plan and address their concerns"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Invite the stakeholders to a workshop to explain the plan and address their concerns. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Invite the stakeholders to a workshop to explain the plan and address their concerns addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 52,
+    "q": "A program is on track to deliver the intended benefits for an organization on time. However, the organization's finance and legal teams have cautioned the program manager that the inflation rate has been high in recent months. Consequently, a supplier threatens near-term legal action if they are not paid immediately for a deliverable the component project manager claims did not conform to specifications. What should the program manager do first?",
+    "opts": [
+      "A.Contact the program's finance manager to request a copy of the most current cost performance reports for review",
+      "B.Ask the legal team to notify the supplier, requesting immediate attention to resolve the quality issues",
+      "C.Determine the root cause of the unfavorable cost performance and request details on the supplier's legal claim",
+      "D.Check if the component contingency reserve can cover the cost gap besides any needed rework for quality"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Determine the root cause of the unfavorable cost performance and request details on the supplier's legal claim. “External providers must be managed in a way that protects program objectives and component dependencies. Determine the root cause of the unfavorable cost performance and request details on the supplier's legal claim is the best response because it addresses the provider issue through coordinated program oversight and risk management before resorting to legal action, replacement, or other escalations.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 53,
+    "q": "A program manager is creating a program roadmap as part of the program kickoff. What should the program manager do to be sure the relevant information is available to the stakeholders?",
+    "opts": [
+      "A.Create the project sequence/timeline, project milestones, decision points, program waves/periods",
+      "B.Communicate the program milestones, project sequence/timeline, decision points program waves/periods",
+      "C.Develop the program milestones, project phase gates/timeline, decision points, program waves/periods",
+      "D.Convey the program benefits project sequence/timeline, program milestones, program waves/periods"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Communicate the program milestones, project sequence/timeline, decision points program waves/periods. “Program scheduling focuses on interdependencies, major milestones, component sequencing, and the timing of benefits. Communicate the program milestones, project sequence/timeline, decision points program waves/periods provides the integrated view needed to understand or communicate the schedule impact across the program rather than optimizing one component in isolation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 54,
+    "q": "A program manager is leading a healthcare improvement program consisting of agile and predictive projects. One of the stakeholders has escalated a complaint about the quality of the deliverables from one of the agile projects. The stakeholder claims the deliverables do not meet the program quality requirements. What should the program manager do next?",
+    "opts": [
+      "A.Delegate the stakeholder's complaint to the agile project manager",
+      "B.Review the agile project's definition of done (DoD) and acceptance criteria for each deliverable",
+      "C.Ask the stakeholders to lower their expectations and requirements for quality",
+      "D.Terminate the agile project and initiate a predictive project to meet the requirements"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Review the agile project's definition of done (DoD) and acceptance criteria for each deliverable. “Closing or transitioning a program or component requires more than finishing work; acceptance, ownership, knowledge transfer, and benefit sustainment must be secured. Review the agile project's definition of done (DoD) and acceptance criteria for each deliverable best supports an orderly transition and continued realization of outcomes after the delivery organization exits.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 55,
+    "q": "A program manager for a large-scale software development program involving multiple teams using agile approaches wants to ensure clear, timely, and consistent communication among teams. Which strategy should the program manager follow to achieve this goal?",
+    "opts": [
+      "A.Use a collaboration method that allows teams to share information, documents and feedback in real time",
+      "B.Conduct daily standup meetings with all team members and program stakeholders to share progress issues and risks",
+      "C.Establish a program communications plan that defines each team’s communication channels, frequency, format, and stakeholders",
+      "D.Delegate communication responsibility to team leads and trust them to communicate effectively with their peers and stakeholders"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Establish a program communications plan that defines each team’s communication channels, frequency, format, and stakeholders. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Establish a program communications plan that defines each team’s communication channels, frequency, format, and stakeholders addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 56,
+    "q": "In the beginning of the delivery phase of a program, a subprogram offshore team worked hours that differed from those in the delivery country. To avoid a delay in another dependent component and maintain the remote team's morale, the parent program manager reached an agreement with the offshore members to secure at least one team member during gaps between working hours. After 9 months of delivery, both components were on schedule. Which skill did the program manager use for program success?",
+    "opts": [
+      "A.Analytical skills",
+      "B.Collaboration skills",
+      "C.Negotiation skills",
+      "D.Technical skills"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Negotiation skills. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Negotiation skills is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 57,
+    "q": "The component project managers reported their projects are behind schedule These project managers are blaming their team members. What should the program manager do first?",
+    "opts": [
+      "A.Update the key performance indicators (KPI's) to reflect the delays",
+      "B.Promote a productive and cooperative team environment",
+      "C.Hold a separate meeting with the project managers",
+      "D.Adjust the project schedules using available slack"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Promote a productive and cooperative team environment. “Program leadership emphasizes collaboration, coaching, conflict resolution, and creating conditions in which teams can perform effectively. Promote a productive and cooperative team environment addresses the underlying people issue directly and constructively rather than using punitive action or escalation before the manager has attempted to resolve it.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 58,
+    "q": "Five project managers are consistently absent from program meetings because they are too busy with other priorities, leading to low morale among all team members. What should the program manager do to address this concern?",
+    "opts": [
+      "A.Update the stakeholder influence and interest matrix to address the uninvolved project managers",
+      "B.Design a stakeholder power and influence matrix to address the situation for the team",
+      "C.Analyze the engagement matrix to redefine and revise the team communications management plan",
+      "D.Engage with all the project managers to agree on an effective communications management plan"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Engage with all the project managers to agree on an effective communications management plan. “The selected answer is appropriate because it uses the approach for what information is communicated, to whom, when, how, and by whom. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 59,
+    "q": "A program manager was recently assigned to a program currently in the delivery phase. Project managers are requesting component authorization as components are being planned. The program manager learns the project managers are sending these informal requests via email. What should the program manager do?",
+    "opts": [
+      "A.Ask the program management office (PMO) for advice",
+      "B.Train project managers on the use of business case documents",
+      "C.Replace project managers who prefer to email requests",
+      "D.Accept the email requests as this has been common practice before"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Ask the program management office (PMO) for advice. “Ask the program management office (PMO) for advice is the most appropriate program-level action because it addresses the scenario through integrated management of components, dependencies, stakeholders, benefits, and governance. It resolves the underlying need before the program manager takes a narrower or more reactive action.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 60,
+    "q": "A program manager is reviewing an overall program dashboard and realizes the program compliance key performance indicators (KPIs) are out of range. What should the program manager do?",
+    "opts": [
+      "A.Evaluate corrective actions for the overall program",
+      "B.Analyze the value delivery of the program",
+      "C.Update the benefits register to realign the program key performance indicators (KPIs)",
+      "D.Continue to monitor the performance of the program key performance indicators (KPIs)"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Evaluate corrective actions for the overall program. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Evaluate corrective actions for the overall program is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 61,
+    "q": "A program manager's company submitted a successful proposal for a major program. The client believes the program cost should be US$5 million based on the scope provided. Based on the program manager's experience and an in-depth analysis of the program, the program manager determines it should be US$7 million. This client is known for being demanding and cutting corners. What should the program manager do to provide the best value to the company?",
+    "opts": [
+      "A.Provide a bottom-up cost estimate of a previous program",
+      "B.Provide a benefits-focused approach to the program",
+      "C.Meet with the program sponsor and share their concern",
+      "D.Utilize strong negotiation and communication skills."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Utilize strong negotiation and communication skills.. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Utilize strong negotiation and communication skills. is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 62,
+    "q": "A program manager and other program team members feel certain project teams are not committed to a program. What should the program manager do?",
+    "opts": [
+      "A.Meet with the noncommitted team members before program meetings to discuss their thoughts and concerns",
+      "B.Remove the noncommitted team members and replace them with team members who are committed to the program",
+      "C.Enlist the project manager to speak to the committed and noncommitted team members to get a buy-in immediately",
+      "D.Empower program team members to speak to the noncommitted team members and ask them to make a decision"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Meet with the noncommitted team members before program meetings to discuss their thoughts and concerns. “Program leadership emphasizes collaboration, coaching, conflict resolution, and creating conditions in which teams can perform effectively. Meet with the noncommitted team members before program meetings to discuss their thoughts and concerns addresses the underlying people issue directly and constructively rather than using punitive action or escalation before the manager has attempted to resolve it.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 63,
+    "q": "A program is chartered to complete work on a contract containing a specific end date. While developing the high- level program schedule, the program manager realizes this deadline cannot be met. How should the program manager manage the situation?",
+    "opts": [
+      "A.Create a change request to extend the date and request sponsor approval",
+      "B.Determine a realistic completion date and negotiate for a contract extension",
+      "C.Close the program as it cannot meet the required schedule contained in the contract",
+      "D.Record the risk in the program risk register and proceed with execution"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Determine a realistic completion date and negotiate for a contract extension. “External providers must be managed in a way that protects program objectives and component dependencies. Determine a realistic completion date and negotiate for a contract extension is the best response because it addresses the provider issue through coordinated program oversight and risk management before resorting to legal action, replacement, or other escalations.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 64,
+    "q": "A program manager is struggling with resource constraints for a program that is strategically critical for the organization. There are requests to add projects to the program. What should the program manager do next?",
+    "opts": [
+      "A.Discuss the resource needs with the program steering committee",
+      "B.Provide the current program status during a governance review for prioritization",
+      "C.Discuss the resource needs with the program governance committee",
+      "D.Reprioritize the components in the program to include the new projects"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Discuss the resource needs with the program governance committee. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Discuss the resource needs with the program governance committee is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 65,
+    "q": "A complex technology program consisting of nine projects is at risk of delayed deliverables. A team member found a valid alternative solution that allows parallel implementation of three components previously planned to be implemented sequentially. Which document should the program manager update?",
+    "opts": [
+      "A.Program roadmap",
+      "B.Program business case",
+      "C.Program work breakdown structure (WBS)",
+      "D.Program issue log"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Program roadmap. “The selected answer is the correct artifact because it is a high-level chronological view linking components, milestones, dependencies, and benefit delivery. The scenario asks for the program-level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 66,
+    "q": "The steering committee considers a decade-long program healthy because it delivers benefits. Several project managers have been replaced due to attrition, and the new project managers have suggested improving cost efficiency. What should the program manager do?",
+    "opts": [
+      "A.Ask the new project managers to provide details of the new ideas",
+      "B.Implement the new ideas immediately to reduce spending",
+      "C.Ask the new project managers to document new ideas for future use",
+      "D.Notify the program leadership team of the new ideas"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Ask the new project managers to provide details of the new ideas. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Ask the new project managers to provide details of the new ideas is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 67,
+    "q": "A program manager of a large-scale development program that uses both agile and predictive approaches has just completed the program benefits realization plan and identified the key performance indicators (KPIs) for each benefit. What should the program manager do next to capture and validate the program benefits delivery?",
+    "opts": [
+      "A.Update the program business case and align it with the program benefits realization plan",
+      "B.Communicate the program benefits realization plan to all stakeholders and obtain their feedback",
+      "C.Conduct a program benefits review with the program sponsor and the program governance board",
+      "D.Establish a baseline for each key performance indicator (KPI) and monitor all baselines throughout the program life cycle"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Establish a baseline for each key performance indicator (KPI) and monitor all baselines throughout the program life cycle. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Establish a baseline for each key performance indicator (KPI) and monitor all baselines throughout the program life cycle is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 68,
+    "q": "A sponsor has assigned a new program manager to a complex program consisting of multiple component projects. The sponsor has asked the program manager if another component project could be absorbed under the program. Before they can answer, the program manager needs to better understand the current component interdependencies. What should the program manager develop to understand and communicate this complexity?",
+    "opts": [
+      "A.Benefits realization plan",
+      "B.Program roadmap",
+      "C.Program charter",
+      "D.Business case"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Program roadmap. “The selected answer is appropriate because it uses a high-level chronological view linking components, milestones, dependencies, and benefit delivery. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 69,
+    "q": "An organization is starting a program that includes several component projects. Many of the stakeholders require different types of information, and communication is vital to the program's success. Where should the program manager record all information?",
+    "opts": [
+      "A.Stakeholder register",
+      "B.Communications register",
+      "C.Stakeholder engagement plan",
+      "D.Program communications management plan"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Program communications management plan. “The selected answer is the correct artifact because it is the approach for what information is communicated, to whom, when, how, and by whom. The scenario asks for the program- level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 70,
+    "q": "An organizational leader in a company has initiated a new service offering after reviewing the latest marketing report that revealed a strategic opportunity for the company. A new program is approved with several projects aligned under this program. What should the program manager do to validate the benefits delivery of the overall program?",
+    "opts": [
+      "A.Maintain through the dashboard",
+      "B.Update through the benefits plan",
+      "C.Initiate through the business case",
+      "D.Review through governance"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Review through governance. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Review through governance is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 71,
+    "q": "The technological revolution in artificial intelligence (AI) mandated an organization to update its strategy and reevaluate its ongoing programs. Which artifact should be first validated and updated by the program manager after the strategy is updated and the reevaluation is concluded?",
+    "opts": [
+      "A.Program work breakdown structure (WBS)",
+      "B.Program roadmap",
+      "C.Program master schedule",
+      "D.Program charter"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Program charter. “The selected answer is the correct artifact because it is the authorization and high-level alignment document that establishes program purpose, objectives, scope, authority, and strategic intent. The scenario asks for the program-level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 72,
+    "q": "A program manager is leading a complex effort consisting of multiple component projects, each with various stakeholders. The program manager received a complaint from two different stakeholders who are not satisfied with the program's communications. What should the program manager do to alleviate these stakeholders’ concerns?",
+    "opts": [
+      "A.Invite the stakeholders to revise the stakeholder engagement and communications plans.",
+      "B.Speak with the stakeholders directly to understand their concerns and modify plans as necessary",
+      "C.Listen to their complaints and resolve them at a later time because no other stakeholders complained",
+      "D.Direct the stakeholders to review the stakeholder engagement and communications plans"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Speak with the stakeholders directly to understand their concerns and modify plans as necessary. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Speak with the stakeholders directly to understand their concerns and modify plans as necessary addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 73,
+    "q": "A program manager is starting a new program and is reviewing the program charter that identified four projects scheduled to be completed in 2 years. The program manager needs to understand the intended direction of the program as part of a strategy presentation to the executive stakeholders. Which artifact should the program manager consult?",
+    "opts": [
+      "A.Program governance plan",
+      "B.Change management plan",
+      "C.Program roadmap",
+      "D.Benefit realization plan"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Program roadmap. “The selected answer is the correct artifact because it is a high-level chronological view linking components, milestones, dependencies, and benefit delivery. The scenario asks for the program-level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 74,
+    "q": "A program manager is leading a financial program. During the program delivery, a key stakeholder who rarely engages in the program emphasized that information auditing is a critical and necessary component omitted from the planned benefits list to develop the whole organization. Two weeks later, in the decision point review, the key stakeholder asked the program manager to present the program benefit changes graphically and visually. What should the program manager do?",
+    "opts": [
+      "A.Document the benefits changes in the program benefits management plan",
+      "B.Document the benefits achievement milestones in the program benefits register",
+      "C.Document the updated incremental program benefits in the program roadmap",
+      "D.Document the updated benefits deliverables in the program master schedule"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Document the benefits changes in the program benefits management plan. “The selected answer is appropriate because it uses the plan that defines how benefits will be identified, analyzed, delivered, measured, transitioned, and sustained. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 75,
+    "q": "A program manager received an escalation from a component project team because of multiple conflicts. What skills should the program manager use to navigate this challenge?",
+    "opts": [
+      "A.Engagement and analytical skills",
+      "B.Communication and engagement skills",
+      "C.Analytical and integration skills",
+      "D.Leadership and negotiation skills"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Leadership and negotiation skills. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Leadership and negotiation skills is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 76,
+    "q": "A program team is spread over three time zones and team synergy suffers, resulting in late and poor-quality deliverables. The program sponsor agrees to pay for travel expenses to bring the team together for a 2-day in-person meeting. What is the program manager's primary goal for this team meeting?",
+    "opts": [
+      "A.Collaborate with the team to find the best way back to on-time, high-quality deliverables",
+      "B.Facilitate team engagement in a nonprofessional work setting to build relationships",
+      "C.Introduce and provide measurable directions to all team members",
+      "D.Announce the team structure identify the team leads, and review the program milestones"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Facilitate team engagement in a nonprofessional work setting to build relationships. “The program manager should actively understand and manage stakeholder expectations, influence, and engagement rather than rely on unilateral direction. Facilitate team engagement in a nonprofessional work setting to build relationships addresses the underlying stakeholder need and creates the alignment or commitment required before taking more forceful actions such as escalation or replacement.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 77,
+    "q": "An education reform program will be following an adaptive approach for its execution. A feasibility study on the expected outcomes was conducted and several viable options were identified. The next step is to identify the program's critical performance measures. Which document should the program manager use to identify and maintain the program's key performance indicators (KPIs)?",
+    "opts": [
+      "A.Benefits management plan",
+      "B.Business case",
+      "C.Benefits register",
+      "D.Program governance plan"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Benefits management plan. “The selected answer is the correct artifact because it is the plan that defines how benefits will be identified, analyzed, delivered, measured, transitioned, and sustained. The scenario asks for the program- level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 78,
+    "q": "A program manager has experience in a transnational finance and bank program. During the program formulation phase, the program manager asks all relevant parties to identify their expectations for this program's outcome and their interest in staying informed and involved during delivery. Which document will help the program manager?",
+    "opts": [
+      "A.Program communications management plan",
+      "B.Program communications assessment",
+      "C.Program charter",
+      "D.Stakeholder engagement plan"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Program Communications Assessment. This document captures stakeholders’ expectations about program outcomes and their desired level of information and involvement during delivery. In program formulation, that assessment is used as an input to later planning documents such as the stakeholder engagement plan and communications management plan."
+  },
+  {
+    "number": 79,
+    "q": "What should a program manager focus on when participating in the benefits realization plan execution phase?",
+    "opts": [
+      "A.Identify the planned benefits and closely monitor the benefits change management plan",
+      "B.Work on the benefits communication plan along with risk management plan",
+      "C.Keep the benefits realization plan separate from the program management plan to avoid conflict",
+      "D.Review planned work to plan benefits during kickoff and phase gate milestones"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Identify the planned benefits and closely monitor the benefits change management plan. “An approved or proposed change must be assessed for its integrated effect on components, schedule, resources, risks, benefits, and strategic alignment. Identify the planned benefits and closely monitor the benefits change management plan is the best choice because it follows the program-level change process and coordinates the consequences before downstream implementation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 80,
+    "q": "A program manager is leading a complex program involving multiple stakeholders with conflicting interests and expectations. The program manager has conducted a stakeholder analysis and developed a stakeholder engagement plan. What should the program manager do next to demonstrate leadership and ownership?",
+    "opts": [
+      "A.Communicate the program vision and objectives to all stakeholders and solicit their feedback",
+      "B.Implement the stakeholder engagement plan and monitor the stakeholder satisfaction levels.",
+      "C.Escalate any issues or risks that may affect the stakeholder relationships to the program sponsor",
+      "D.Negotiate with the stakeholders to align their interests and expectations with the program benefits"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Implement the stakeholder engagement plan and monitor the stakeholder satisfaction levels.. “The selected answer is appropriate because it uses the approach for moving stakeholders toward the level of support and involvement needed by the program. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 81,
+    "q": "A global program that requires domestic and international procurement agreements has been initiated. There are significant cultural norms that will impact contracts across the globe. What should the program manager do to minimize the risks that can come from these negotiations?",
+    "opts": [
+      "A.Ensure that the contract provisions meet with the suppliers' cultures and norms",
+      "B.Engage the corporate legal team to help ensure that contracts are legal and binding",
+      "C.Require suppliers have contract terms based on written agreements instead of cultural norms",
+      "D.Assess supplier challenges with the corporate sourcing team to optimize procurement"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Engage the corporate legal team to help ensure that contracts are legal and binding. “External providers must be managed in a way that protects program objectives and component dependencies. Engage the corporate legal team to help ensure that contracts are legal and binding is the best response because it addresses the provider issue through coordinated program oversight and risk management before resorting to legal action, replacement, or other escalations.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 82,
+    "q": "An organizational leader in a company initiated a new product line after reviewing a marketing report that revealed a strategic opportunity for the company. The program has two projects that are behind in schedule delivery, and resource costs are not being managed appropriately. What should the program manager do?",
+    "opts": [
+      "A.Review program value delivery",
+      "B.Reference the milestone schedule",
+      "C.Update the master schedule",
+      "D.Update the program roadmap"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Review program value delivery. “Resources are optimized across the program as shared capabilities, not managed independently by each component. Review program value delivery is the best action because it assesses, develops, or coordinates capacity and capability across component boundaries before the program manager commits to hiring, outsourcing, or schedule changes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 83,
+    "q": "A program component is experiencing delays due to lack of support from one of the third-party providers involved in implementing that component. The customer has complained about this situation and has asked the project manager for better response times and clear definitions for escalating the situation in case this happens again. What should the program manager do to avoid this in the future?",
+    "opts": [
+      "A.Inform the project manager to stop reporting at the component level and direct the customer to talk to the program manager",
+      "B.Establish the governance across the program and instruct all project managers to follow its processes and functions",
+      "C.Escalate to the program sponsor and stakeholder to address the situation in the next steering committee meeting",
+      "D.Program and project managers should advise the customer to complain to the third- party provider to review and address the situation"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Establish the governance across the program and instruct all project managers to follow its processes and functions. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Establish the governance across the program and instruct all project managers to follow its processes and functions is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 84,
+    "q": "Component projects in a program produce items that are integrated and delivered to stakeholders incrementally. Some of these items are not working correctly, causing the stakeholders to become concerned. What should the program manager do to address this situation?",
+    "opts": [
+      "A.Ensure all items conform to the quality standards of the program",
+      "B.Provide a refund to the stakeholders who received the defective items",
+      "C.Escalate the issue to the steering committee for a policy review",
+      "D.Ask the project managers to conduct quality inspections of future items"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Ensure all items conform to the quality standards of the program. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Ensure all items conform to the quality standards of the program is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 85,
+    "q": "A critical hardware supplier for a program is requesting a reevaluation of their supply contract due to economic uncertainties that have arisen midway through the program. The program manager has an approval threshold of a 35% increase, and the supplier is asking for a 55% decrease. What should the program manager do?",
+    "opts": [
+      "A.Approve 45% and ask the supplier to meet in the middle",
+      "B.Negotiate an agreement with the supplier",
+      "C.Approve the demand of the supplier.",
+      "D.Issue a new request for proposal (RFP) for a new supplier"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Negotiate an agreement with the supplier. “External providers must be managed in a way that protects program objectives and component dependencies. Negotiate an agreement with the supplier is the best response because it addresses the provider issue through coordinated program oversight and risk management before resorting to legal action, replacement, or other escalations.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 86,
+    "q": "A leading healthcare company is implementing an electronic medical records system across its healthcare facilities and is in the program delivery phase. Several updates on the deliverables have been made since the last program status update. The executive sponsor, primary business stakeholder, and key functional manager from the healthcare facility have requested an interim update. What should the program manager do next?",
+    "opts": [
+      "A.Produce an updated status report for all stakeholders and distribute it ahead of the normal schedule",
+      "B.Utilize the process defined in the program communications management plan to communicate these updates",
+      "C.Provide these stakeholders with updates since the last program status update via email",
+      "D.Update the online program dashboard with the changes that have occurred since it was first published"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Utilize the process defined in the program communications management plan to communicate these updates. “The selected answer is appropriate because it uses the approach for what information is communicated, to whom, when, how, and by whom. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 87,
+    "q": "Many stakeholders have recently left a program to retire or be assigned to other programs. The program manager wants to update the replacement stakeholders on the program goals. What should the program manager provide to the new stakeholders?",
+    "opts": [
+      "A.Program business case",
+      "B.Program charter",
+      "C.Program master schedule",
+      "D.Program roadmap"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Program charter. “The selected answer is appropriate because it uses the authorization and high-level alignment document that establishes program purpose, objectives, scope, authority, and strategic intent. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 88,
+    "q": "A construction program manager has completed a detailed risk analysis for a program and identified several risks that could affect the program's cost, schedule, and quality. What should the program manager do next?",
+    "opts": [
+      "A.Perform a risk analysis for each project in this program",
+      "B.Monitor and control the risks throughout the program life cycle",
+      "C.Develop risk responses for each risk and update the risk register.",
+      "D.Communicate the risk analysis results to the governance board"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Develop risk responses for each risk and update the risk register.. “The selected answer is appropriate because it uses the living record of identified risks, owners, analysis, responses, triggers, and status. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 89,
+    "q": "A program manager has just been appointed by the steering committee in a company. The program comprises three projects project",
+    "opts": [
+      "A.Matrix the resources between project A and project B",
+      "B.Reallocate the resources of project A and project B.",
+      "C.Optimize the resources of project A and project B",
+      "D.Consolidate the resources of project A and project B"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Optimize the resources of project A and project B Explanation The key concept is program-level resource optimization. A program manager manages resources across related components from an integrated program perspective. When two component projects have competing or changing resource requirements, the program manager should determine the best allocation of those resources across the components to support overall program objectives and benefits. Therefore, optimize the resources of Projects A and B is the best answer. Optimization means balancing resource availability and demand across the components so that the program as a whole achieves the greatest value. Why the other options are not best A. Matrix the resources between Project A and Project B — Incorrect. A matrix describes an organizational/resource structure or reporting relationship. It is not the primary action for balancing and efficiently using resources across program components. B. Reallocate the resources of Project A and Project B — Not the best answer. Reallocation is a possible action resulting from resource optimization, but it is narrower. The program manager should first optimize resources at the program level; optimization may then lead to reallocation. C. Optimize the resources of Project A and Project B — Correct. This reflects the program manager's responsibility to coordinate and optimize resources across components rather than manage each project's resources independently. D. Consolidate the resources of Project A and Project B — Incorrect. Consolidating means combining resources, but simply combining them does not ensure that they are assigned according to program priorities, dependencies, and benefit delivery."
+  },
+  {
+    "number": 90,
+    "q": "Organizational environment could lead to products and services becoming stale over time, which could directly impact the organization's competitive advantage. One risk could have diverse impacts across organizational programs. How should the program manager address this risk?",
+    "opts": [
+      "A.Learn through people, processes, technology, and information",
+      "B.Emphasize quality is brought in as an element",
+      "C.Hire vendors through the procurement process",
+      "D.Learn from competitors and their strategies"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Learn through people, processes, technology, and information. “Program communications must be planned around stakeholder information needs and must provide timely, usable information for decision making. Learn through people, processes, technology, and information is the best response because it improves the quality, targeting, or transparency of program-level communication instead of pushing the communication problem down to individual components.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 91,
+    "q": "A program manager has already signed an endorsement by the large and complex IT application program. During the execution of the program's course, several component managers raise different issues to the program manager by the program escalation process, then the program manager reviews these issues with the component managers and figures out these issues should stay at the component level. What is the cause of these issues?",
+    "opts": [
+      "A.Program risk attitudes are set too optimistic",
+      "B.Program risk thresholds are set too narrow",
+      "C.Program risk tolerances are set too high",
+      "D.Program risk appetites are set too aggressive"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Program risk thresholds are set too narrow. “The selected answer is appropriate because it uses the decision boundaries that determine acceptable variation and when escalation or corrective action is required. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 92,
+    "q": "Avery complex program with multiple interdependencies between its components and dynamically changing priorities is ongoing. Some customer department managers started contacting program suppliers directly to ensure their program component deliverables are delivered as soon as possible. What should the program manager do?",
+    "opts": [
+      "A.Review the program baselines with suppliers",
+      "B.Review the benefits transition plan with customers",
+      "C.Review the program governance with customers",
+      "D.Review the benefits management plan with suppliers"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Review the program governance with customers. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Review the program governance with customers is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 93,
+    "q": "A program manager is starting to work on a document for their organization's steering committee. The sponsor is concerned about the program's alignment to the organizational strategy and will use this document to measure the program success. What document should the program manager create?",
+    "opts": [
+      "A.Program proposal",
+      "B.Program charter",
+      "C.Program scope statement",
+      "D.Program feasibility study"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Program charter. “The selected answer is the correct artifact because it is the authorization and high-level alignment document that establishes program purpose, objectives, scope, authority, and strategic intent. The scenario asks for the program-level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 94,
+    "q": "A program has a diverse and large number of stakeholders, including multiple external groups such as government regulators, the general public, and industry researchers. Which three considerations should the program manager include in the program communications management plan to address this diverse audience? (Choose three.) Multichannel communications with consistent branding",
+    "opts": [
+      "A.Stakeholder identification and analysis",
+      "B.Clear and concise targeted communications",
+      "C.Stakeholder engagement plan",
+      "D.Target audience with defined objectives"
+    ],
+    "correct": [
+      "A",
+      "C",
+      "E"
+    ],
+    "explanation": "The correct answers are A, C, E: A: Multichannel communications with consistent branding; C: Clear and concise targeted communications; E: Target audience with defined objectives. “A communications management plan for a broad external audience must define how messages will reach different groups, make those messages understandable and relevant, and state the objective for each target audience. Multichannel communication with consistent branding supports reach and consistency; clear, concise targeted communication improves relevance; and a defined target audience with objectives ensures each communication has a purpose. Those three considerations directly belong in the communication design for a diverse stakeholder population.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 95,
+    "q": "A program sponsor requests an update on the gap between an ongoing program's future state and the current state. What should the program manager do to meet this request?",
+    "opts": [
+      "A.Refer the program sponsor to the component project managers for current updates",
+      "B.Meet with the program sponsor to discuss the current status of the program",
+      "C.Advise the program sponsor to read the monthly status report for the updates",
+      "D.Review the updated key performance indicator (KPI) report with the program sponsor"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Review the updated key performance indicator (KPI) report with the program sponsor. “Quality at program level requires common measures, acceptance expectations, and corrective action based on evidence. Review the updated key performance indicator (KPI) report with the program sponsor is the strongest choice because it establishes or uses an objective basis for assessing performance and addressing the underlying variance before applying a solution.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 96,
+    "q": "A program manager has performed quantitative risk analyses for all identified program risks while creating a program risk management plan. The program manager and their team have also defined risk responses for each risk. What should the program manager do next to ensure effective program risk management?",
+    "opts": [
+      "A.Review and update the risk register",
+      "B.Monitor and control risks",
+      "C.Communicate risks to stakeholders",
+      "D.Implement risk responses"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Implement risk responses. “Program risk management is integrated across components and focuses on threats and opportunities that can affect program objectives and benefits. Implement risk responses is the strongest choice because it follows the established risk process and preserves accountability for analysis, response, monitoring, and escalation.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 97,
+    "q": "A new program manager has been assigned to a program that was funded 1 year ago. While reviewing project documentation, the program manager notices there are no available details for two new components that were approved to be added to the program. What should the program manager do next?",
+    "opts": [
+      "A.Review the new components with the program steering committee",
+      "B.Add the new components to the program schedule",
+      "C.Ask the project managers to add the new components to the project schedules",
+      "D.Add the new components to the program roadmap"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Review the new components with the program steering committee. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Review the new components with the program steering committee is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 98,
+    "q": "A program manager is preparing a program team to work virtually due to a health crisis. The program team has never worked virtually in the past for an extended period of time. What should the program manager do?",
+    "opts": [
+      "A.Speak to program team members and focus on program objectives and how to achieve deliverables",
+      "B.Defer to the executive management for guidance and direction in this situation",
+      "C.Update the risk register and monitor as part of the program risk monitoring and controlling activity",
+      "D.Identify as a risk, work on a program communication plan and update the replacement"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Identify as a risk, work on a program communication plan and update the replacement. “The selected answer is appropriate because it uses the approach for what information is communicated, to whom, when, how, and by whom. In this scenario, that artifact gives the program manager the program-level mechanism needed to make the decision, coordinate components, and maintain alignment with expected outcomes.” The reference is PMI The Standard for Program Management and"
+  },
+  {
+    "number": 99,
+    "q": "A customer asked a program manager to reduce the time for a program component to be completed. After assessing the situation, the program manager confirmed that improvements to the component cannot be achieved in the requested reduced time. The customer would like this request to be escalated. What should the program manager do next?",
+    "opts": [
+      "A.Provide the customer with the escalation path and support the upper management's decision",
+      "B.Advise the steering committee that the customer's escalation is invalid and should be rejected",
+      "C.Provide upper management with the information needed to resolve the customer’s escalation request.",
+      "D.Advise the customer that their escalation request will not reduce the completion time"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Provide upper management with the information needed to resolve the customer’s escalation request.. “Program governance provides the decision rights, oversight, controls, and escalation paths needed for integrated management. Provide upper management with the information needed to resolve the customer’s escalation request. is appropriate because it uses the established governance structure to make or support the decision at the correct level of authority rather than acting unilaterally.” The reference is PMI The Standard for Program Management and PgMP principles."
+  },
+  {
+    "number": 100,
+    "q": "The intermediate benefits of an international e-commerce program decrease incrementally and chronologically during the delivery phase. These decreases are due to currency inflation and increased transportation costs. Which documents should the program manager use to document these changes?",
+    "opts": [
+      "A.Benefits management plan and benefits register",
+      "B.Benefits management plan and program governance plan",
+      "C.Benefits management plan and program roadmap",
+      "D.Benefits management plan and issue register"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Benefits management plan and benefits register. “The selected answer is the correct artifact because it is the record used to track identified benefits, measures, owners, status, and realization progress. The scenario asks for the program- level document that directly governs or records the information described, so using this artifact keeps the response integrated across components rather than treating the matter as an isolated project issue.” The reference is PMI The Standard for Program Management and PgMP principles."
+  }
+];
+
+let examQs = [];
+let currentIdx = 0;
+let userAnswers = {};
+let chosenCount = 175;
+let startTime;
+let timerInterval;
+
+function setCount(n) { chosenCount = n; startExam(); }
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startExam() {
+    examQs = shuffle([...ALL_QUESTIONS]).slice(0, chosenCount);
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('examScreen').style.display = 'flex';
+    startTime = Date.now();
+    timerInterval = setInterval(updateTimer, 1000);
+    renderQuestion();
+}
+
+function getFormattedTime(diffMs) {
+    const totalSecs = Math.floor(diffMs / 1000);
+    const h = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
+    const m = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
+    const s = (totalSecs % 60).toString().padStart(2, '0');
+    return h + ":" + m + ":" + s;
+}
+
+function updateTimer() {
+    const diff = Date.now() - startTime;
+    document.getElementById('timer').textContent = getFormattedTime(diff);
+}
+
+function renderQuestion() {
+    const q = examQs[currentIdx];
+    const isMulti = q.correct.length > 1;
+    document.getElementById('qNumber').textContent = "Question " + (currentIdx + 1) + " of " + examQs.length;
+    document.getElementById('qText').innerHTML = q.q + (isMulti ? "<br><small style='color:var(--p-blue); font-weight:bold;'>(Choose " + q.correct.length + " options)</small>" : "");
+    
+    const container = document.getElementById('options');
+    container.innerHTML = '';
+    
+    const currentSelection = userAnswers[currentIdx] || [];
+
+    q.opts.forEach(opt => {
+        const letter = opt.charAt(0);
+        const text = opt.substring(2);
+        const btn = document.createElement('div');
+        btn.className = 'option-btn';
+        if (currentSelection.includes(letter)) btn.classList.add('selected');
+        
+        btn.innerHTML = '<span class="opt-letter">' + letter + '</span><span>' + text + '</span>';
+        btn.onclick = () => selectOption(letter, isMulti, q.correct.length);
+        container.appendChild(btn);
+    });
+    
+    document.getElementById('btnBack').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+    const hasEnoughChoices = isMulti ? (currentSelection.length === q.correct.length) : (currentSelection.length > 0);
+    document.getElementById('btnNext').style.display = hasEnoughChoices ? 'block' : 'none';
+    document.getElementById('btnNext').textContent = currentIdx === examQs.length - 1 ? 'Finish' : 'Next';
+    window.scrollTo(0,0);
+}
+
+function selectOption(letter, isMulti, maxChoices) {
+    if (!userAnswers[currentIdx]) userAnswers[currentIdx] = [];
+    let selections = userAnswers[currentIdx];
+
+    if (!isMulti) {
+        userAnswers[currentIdx] = [letter];
+    } else {
+        const idx = selections.indexOf(letter);
+        if (idx > -1) {
+            selections.splice(idx, 1);
+        } else {
+            if (selections.length < maxChoices) {
+                selections.push(letter);
+            }
+        }
+    }
+    renderQuestion();
+}
+
+function nextQ() {
+    if (currentIdx < examQs.length - 1) {
+        currentIdx++;
+        renderQuestion();
+    } else {
+        finishExam();
+    }
+}
+
+function prevQ() {
+    if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+    }
+}
+
+function finishExam() {
+    const endTime = Date.now();
+    const timeSpentMs = endTime - startTime;
+    clearInterval(timerInterval);
+    
+    let correct = 0;
+    examQs.forEach((q, idx) => {
+        const userSelection = userAnswers[idx] || [];
+        const correctAnswers = q.correct;
+        const isMatch = userSelection.length === correctAnswers.length && userSelection.every(val => correctAnswers.includes(val));
+        if (isMatch) correct++;
+    });
+    
+    const score = Math.round((correct / examQs.length) * 100);
+    document.getElementById('examScreen').style.display = 'none';
+    document.getElementById('scoreScreen').style.display = 'flex';
+    document.getElementById('finalScore').textContent = score + "%";
+    
+    document.getElementById('scoreMeta').innerHTML = 
+        "Correct: <strong>" + correct + "</strong> / " + examQs.length + "<br>" +
+        "Time Elapsed: <strong>" + getFormattedTime(timeSpentMs) + "</strong><br>" +
+        "Result: <strong style='color:" + (score >= 70 ? "#166534" : "#991b1b") + "'>" + (score >= 70 ? "PASS" : "FAIL") + "</strong>";
+    
+    document.getElementById('scoreScreen').scrollTop = 0;
+}
+
+function showReview() {
+    const container = document.getElementById('reviewContainer');
+    const list = document.getElementById('reviewList');
+    const screen = document.getElementById('scoreScreen');
+    
+    container.style.display = 'block';
+    document.getElementById('btnShowReview').style.display = 'none';
+    document.getElementById('scoreHeading').textContent = 'Review Mode';
+    list.innerHTML = '';
+    
+    examQs.forEach((q, idx) => {
+        const userSelection = userAnswers[idx] || [];
+        const correctAnswers = q.correct;
+        const isMatch = userSelection.length === correctAnswers.length && userSelection.every(val => correctAnswers.includes(val));
+        
+        const card = document.createElement('div');
+        card.className = 'review-q-card';
+        
+        let optsHtml = '';
+        q.opts.forEach(opt => {
+            const letter = opt.charAt(0);
+            let stateClass = '';
+            if (correctAnswers.includes(letter)) stateClass = 'is-correct';
+            else if (userSelection.includes(letter) && !correctAnswers.includes(letter)) stateClass = 'user-wrong';
+            optsHtml += '<div class="review-opt ' + stateClass + '"><strong>' + letter + '</strong> ' + opt.substring(2) + '</div>';
+        });
+        
+        card.innerHTML = '<div class="status-tag ' + (isMatch ? 'status-correct' : 'status-wrong') + '">' + (isMatch ? 'Correct' : 'Incorrect') + '</div>' +
+            '<div style="font-weight: bold; margin-bottom: 15px;">Question ' + (idx + 1) + ': ' + q.q + '</div>' +
+            '<div class="review-opts">' + optsHtml + '</div>' +
+            '<div class="review-exp"><strong>Explanation:</strong> ' + (q.explanation || 'No explanation provided.') + '</div>';
+        list.appendChild(card);
+    });
+    
+    screen.scrollTop = 0;
+}
+
+
+
+
+</script>
+</body>
+</html>

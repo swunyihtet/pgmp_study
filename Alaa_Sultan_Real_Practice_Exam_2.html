@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alaa Sultan Real Practice Exam 2 — PgMP Exam Simulator</title>
+    <style>
+:root {
+    --p-blue: #004b8d;
+    --p-bg: #f5f5f5;
+    --p-light: #f0f7ff;
+    --p-selected: #cce0f5;
+    --p-footer: #cccccc;
+}
+body { background: var(--p-bg); color: #333; font-family: Arial, sans-serif; margin:0; padding:0; min-height: 100vh; }
+#startScreen, #scoreScreen { position: fixed; inset: 0; background: white; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#examScreen { display: none; flex-direction: column; min-height: 100vh; background: white; }
+.exam-header { position: sticky; top: 0; background: var(--p-blue); color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+.exam-header h2 { font-size: 0.9rem; margin: 0; text-transform: uppercase; }
+.exam-body { flex: 1; padding: 30px 20px 120px; max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.q-number { font-size: 1rem; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+.q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 30px; font-weight: 500; }
+.option-btn { display: flex; align-items: flex-start; padding: 15px; border: 1px solid transparent; background: white; cursor: pointer; width: 100%; text-align: left; margin-bottom: 2px; }
+.option-btn:hover { background: var(--p-light); }
+.option-btn.selected { background: var(--p-selected) !important; border: 1px solid var(--p-blue); }
+.opt-letter { min-width: 26px; height: 26px; border: 2px solid #555; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-weight: bold; font-size: 0.85rem; flex-shrink: 0; }
+.option-btn.selected .opt-letter { background: var(--p-blue); color: white; border-color: var(--p-blue); }
+.actions { position: fixed; bottom: 0; left: 0; right: 0; background: var(--p-footer); padding: 15px 30px; display: flex; justify-content: space-between; border-top: 1px solid #999; z-index: 500; }
+.btn-p { background: linear-gradient(to bottom, #fff, #e5e5e5); border: 1px solid #888; padding: 10px 25px; font-weight: bold; cursor: pointer; border-radius: 3px; font-size: 0.9rem; min-width: 100px; text-transform: uppercase; }
+.btn-next { color: var(--p-blue); border-color: var(--p-blue); }
+.review-q-card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 25px; text-align: left; width: 100%; box-sizing: border-box; }
+.review-opt { padding: 10px; margin: 5px 0; border-radius: 4px; border: 1px solid #eee; font-size: 0.95rem; display: flex; align-items: flex-start; gap: 10px; }
+.review-opt.is-correct { background: #e8f5e9; border-color: #66bb6a; font-weight: bold; }
+.review-opt.user-wrong { background: #ffebee; border-color: #ef5350; }
+.review-exp { margin-top: 15px; padding: 15px; background: #f8fafc; border-left: 4px solid var(--p-blue); font-size: 0.9rem; line-height: 1.6; color: #334155; }
+.status-tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; }
+.status-correct { background: #e8f5e9; color: #166534; }
+.status-wrong { background: #ffebee; color: #991b1b; }
+.score-big { font-size: 5rem; color: var(--p-blue); font-weight: 800; margin: 20px 0; }
+
+
+.btn-home:hover { background: rgba(255,255,255,0.3); border-color: white; }
+
+
+.music-toggle:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+
+.highlighted { background-color: yellow; }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+    <h1 style="margin-bottom:10px">Alaa Sultan Real Practice Exam 2</h1>
+    <p style="color:#666; margin-bottom:30px">Choose assessment volume for Alaa Sultan Real Practice Exam 2:</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:30px; width:100%; max-width:400px;">
+        <button class="btn-p" onclick="setCount(10)">10 Questions</button>
+        <button class="btn-p" onclick="setCount(25)">25 Questions</button>
+        <button class="btn-p" onclick="setCount(50)">50 Questions</button>
+        <button class="btn-p" onclick="setCount(175)">Full Exam</button>
+    </div>
+    <button class="btn-p" style="padding:15px 50px; background:var(--p-blue); color:white; border:none;" onclick="startExam()">Launch Exam</button><br><br><a href="index.html" class="btn-p" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid #ccc; color:#666; font-size:0.8rem;">← Return to Archive</a>
+</div>
+
+<div id="examScreen">
+    <div class="exam-header">
+        <h2>Alaa Sultan Real Practice Exam 2</h2>
+        <button id="highlightBtn" class="music-toggle" onclick="applyHighlight()">Highlight</button><div id="timer" style="font-weight:bold">00:00:00</div>
+    </div>
+    <div class="exam-body">
+        <div id="qNumber" class="q-number"></div>
+        <div id="qText" class="q-text"></div>
+        <div id="options" class="options"></div>
+    </div>
+    <div class="actions">
+        <button class="btn-p" id="btnBack" onclick="prevQ()">Previous</button>
+        <button class="btn-p btn-next" id="btnNext" onclick="nextQ()">Next</button>
+    </div>
+</div>
+
+<div id="scoreScreen" style="display:none">
+    <h1 id="scoreHeading">Exam Result</h1>
+    <div class="score-big" id="finalScore">0%</div>
+    <div id="scoreMeta" style="margin-bottom:30px; text-align:center; font-size:1.1rem; line-height:1.6;"></div>
+    
+    <div style="display:flex; gap:10px; margin-bottom:40px">
+        <button class="btn-p" id="btnShowReview" onclick="showReview()">Review All</button>
+        <button class="btn-p" onclick="location.reload()">Restart</button>
+    </div>
+
+    <div id="reviewContainer" style="display:none; width:100%; max-width:800px; border-top:1px solid #ddd; padding-top:40px;">
+        <div id="reviewList"></div>
+        <button class="btn-p" style="width:100%; margin-top:20px" onclick="location.reload()">Start New Session</button>
+    </div>
+</div>
+
+<script>
+
+function applyHighlight() {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const selectedText = range.toString();
+        if (selectedText.length > 0) {
+            const span = document.createElement('span');
+            span.className = 'highlighted';
+            range.surroundContents(span);
+        }
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'j') {
+        e.preventDefault();
+        applyHighlight();
+    }
+});
+
+const ALL_QUESTIONS = [
+  {
+    "number": 1,
+    "q": "You are a program manager for an infrastructure initiative to place all electrical cables and telephone lines underground to prevent outages during hurricanes. As the program manager, you are responsible for determining how resources will be allocated across components so that they are not overcommitted and to ensure adequate support is maintained. What is the first step in the program resource activities?",
+    "opts": [
+      "A.Estimate the communications requirements.",
+      "B.Estimate the required skills, staff, and facilities.",
+      "C.Identifying existing resources and the need for additional resources.",
+      "D.Program resource requirement."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: An estimate of the required resources includes people, office space, laboratories, data centers or other facilities, equipment of all types, software, vehicles, and office supplies. And particularly the estimation of staff and facilities, which may have longer lead times or affect ongoing activities, is required to prepare the program business case and should be reflected in the program charter. Reference is the standard for program management 5th edition Page #182."
+  },
+  {
+    "number": 2,
+    "q": "Assume you are the program manager for an initiative to increase the use of social media within your organization, which was approved through the portfolio review process. You are now in the delivery phase, focusing on the delivery of the expected benefits as defined in the benefits management plan. Given this context, which of the following would require a response if it falls below the accepted value?",
+    "opts": [
+      "A.Key Performance Indicator.",
+      "B.Risk Register.",
+      "C.Stakeholder Register.",
+      "D.Benefits Register."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Corrective action may also need to be taken as a result of evaluating key performance indicators. Reference is the standard for program management, 5th edition Pages #89,90."
+  },
+  {
+    "number": 3,
+    "q": "You are assigned as the program manager for a new product development program in your organization. The program is about to begin following the completion of the organization’s strategic planning process. What is the first activity you should perform in the program?",
+    "opts": [
+      "A.Identify stakeholders",
+      "B.Develop the charter.",
+      "C.Develop the business case.",
+      "D.Define the program vision"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program vision describes the expected future state of the program, and in this way provides the long-term direction and describes the future state of the program. The vision statement is used as the framework for the iterative development of the program plan over time and acts as a constant reminder of the objectives and intended benefits of the program."
+  },
+  {
+    "number": 4,
+    "q": "Kelly is managing an important program and must work with a wide range of stakeholders. She has identified, categorized, and analyzed the stakeholders based on their influence and the benefits they expect. She now wants to create the program stakeholder engagement plan. Which tools are required to develop the stakeholder engagement strategy?",
+    "opts": [
+      "A.Stakeholder list.",
+      "B.Risk register.",
+      "C.Engagement analysis.",
+      "D.Stakeholder power/interest grid and mapping the positions."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Before the stakeholder planning, she should develop the stakeholder engagement strategy by using appropriate analysis tools such as Stakeholder power/interest grid and stakeholder's map. Reference is the standard for program management 5th edition, Page # 104"
+  },
+  {
+    "number": 5,
+    "q": "You are the program manager for the DD program, which contains 20 projects and 3 subsidiary programs. The program requires strong communication management, so you and the component managers are working closely during communications planning. The key input to communications planning is ____________.",
+    "opts": [
+      "A.Program business case.",
+      "B.Program Charter.",
+      "C.Lessons learned.",
+      "D.Communications management strategy."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Strategy speaks to the reasons why, while the plan is focused on how. The strategy always comes before a plan and shapes the details of the plan. A strategy is an overarching wisdom that coordinates all of the plans in order to effectively reach the goals. Remember, having a plan is essential, but developing a strategy should always come first. And whatever you do, don’t try to fit a strategy around existing plans. Rather, develop the right strategy and create the appropriate plans around the strategy. Strategy drives the plan toward the goal. A plan alone wanders aimlessly."
+  },
+  {
+    "number": 6,
+    "q": "James is the program manager of a steel factory program for his organization, ST Inc. He has completed the definition phase and is now working in the delivery phase. One of the projects has delivered its outputs. James contacts the customer or sponsor to collaborate on submitting a request to close or transition the component. If the project is approved for transition, what is the next step?",
+    "opts": [
+      "A.Update the program communication plan.",
+      "B.Identify the associated stakeholders.",
+      "C.Create the sustainment plan.",
+      "D.Update the program roadmap."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: As the program components reach the end of their respective life cycles or as planned program-level milestones are achieved, the program manager collaborates with the customer or sponsor to present a request to close or transition the component. This formal request is sent to the program steering committee, similar group, or designated individual for review and approval. The process of component transition includes making updates to the program roadmap. These updates reflect both go/no-go decisions and approved change requests that affect the high-level milestones, scope, or timing of major stages scheduled throughout the program. Reference is the standard for program management 5th edition, Page # 161."
+  },
+  {
+    "number": 7,
+    "q": "You are the program manager for a new product development program in your organization. The product is intended to ensure that consumers can maintain all electronic services through its use. You are now in the definition phase, assessing the program scope, which includes boundaries, links to other programs or projects, and ongoing activities. Given this context, the program boundaries are an input to ____________.",
+    "opts": [
+      "A.Risk management plan.",
+      "B.Program scope statement.",
+      "C.Communication management plan.",
+      "D.Program information management plan."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The assessment of program scope includes boundaries, links to other programs/projects, and ongoing activities. This initial program scope assessment develops the program scope statement from the program goals and objectives. Reference is the standard for program management 5th edition, Page # 183"
+  },
+  {
+    "number": 8,
+    "q": "You are a program manager for a new program in your organization, PTT. You are currently in the program formulation subphase, developing the program business case, program charter, and program roadmap. Which of the following are elements of the program charter?",
+    "opts": [
+      "A.Vision, feasibility study, stakeholder considerations, and goals.",
+      "B.Vision, stakeholder considerations, goals, and time to market.",
+      "C.Vision, requirements, stakeholder considerations, and goals.",
+      "D.Vision, requirements, stakeholder considerations, and social needs."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Vision, requirements, stakeholder’s considerations, and goals are elements of the program charter, but feasibility study time, to market, and social need are elements of the program business case. Reference is the standard for program management 5th edition, Pages # 70,69, 232."
+  },
+  {
+    "number": 9,
+    "q": "You are a program manager for a new program in your organization, PTT. You are currently in the program formulation subphase, developing the program business case, program charter, and program roadmap. Which document is used to assess the program’s balance between costs and benefits?",
+    "opts": [
+      "A.Program Charter.",
+      "B.Program Roadmap.",
+      "C.Program Business case.",
+      "D.None of the above."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: During program definition, the program manager collaborates with key sponsors and stakeholders to develop the business case, which assesses the program’s investment against the intended benefits. The business case can be basic and high level or detailed and comprehensive. Reference is the standard for program management 5th edition, Page #69."
+  },
+  {
+    "number": 10,
+    "q": "You are the program manager for a new program in your organization. This is your first program, although you are PMI-PMP certified and have experience in project management. The sponsor asks you to perform an initial program assessment to ensure alignment with the organization’s strategic plan, objectives, priorities, vision, and mission. You complete the definition of the program requirements, similar to how you would in projects, and send the information to the sponsor. The sponsor informs you that you forgot two critical items. What did you forget during this activity?",
+    "opts": [
+      "A.Benefits identifications.",
+      "B.Stakeholder’s analysis.",
+      "C.Program objectives and risks.",
+      "D.Communication assessments."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Perform an initial program assessment by defining the program objectives, requirements, and risks in order to ensure program alignment with the organization’s strategic plan, objectives, priorities, vision, and mission statement. Reference is the exam content outline domain1 task1."
+  },
+  {
+    "number": 11,
+    "q": "You are the program manager of a new initiative within your organization, with a budget of $ 1.2 million. You are currently in the fourth month of a 12-month duration. The results of the earned value management (EVM) calculations are as follows: PV = $ 200,000, AC = $ 230,000, and EV = $ 220,000. Which of the following should be reported to the sponsor?",
+    "opts": [
+      "A.The program is 23k$ behind schedule.",
+      "B.The program is 10k$ ahead of schedule.",
+      "C.The program is 25k$ over budget.",
+      "D.The program is 15k$ under budget."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "Correct answer is B. PV= 200, EV=220, AC=230 SV= EV – PV= 220 – 200=20K. Ahead of schedule by 20k. CV = EV – AC= 220 – 230= -10K. Over budget by 10k. You spent an extra 10k from the budget to get 20k ahead of schedule. So the net variance = 20k – 10k = 10k ahead of schedule."
+  },
+  {
+    "number": 12,
+    "q": "You are the program manager of a new program in your organization. You have completed risk identification, risk analysis, and the development of proposed risk responses. What is the next step?",
+    "opts": [
+      "A.Risk review.",
+      "B.Estimate the contingency reserve.",
+      "C.Estimate management reserve.",
+      "D.Risk reassessment."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Estimation of the contingency reserve will be during the program risk response management, which starts after the risk identification, risks analysis, and proposed risk responses."
+  },
+  {
+    "number": 13,
+    "q": "You are the program manager of a new program in your organization. The customer’s organization is complaining that they are not receiving accurate information on benefits realization, and their finance department reports that the data quality is low. The customer sends you an email regarding these concerns. Which of the following should you review?",
+    "opts": [
+      "A.Program management plan.",
+      "B.Communication management plan.",
+      "C.Benefits register.",
+      "D.Information management plan."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: You should review the communication management plan: The cultural, language differences, time zones, format, content, level of detail, and other factors associated with globalization should be considered when developing the program communications management plan. Reference is the standard for program management 5th edition, Page #185."
+  },
+  {
+    "number": 14,
+    "q": "Kelly is the program manager of the XYZ program for her organization, responsible for implementing new rules through a tool in the finance division. The review committee discovers that the finance division is unaware of the tool’s capabilities and how to use it. When Kelly begins the program, she learns that the R&D department already has a third-party solution in place. She is now uncertain whether the new system will meet the requirements. What should Kelly do?",
+    "opts": [
+      "A.She should reject the tool.",
+      "B.Escalate to the steering committee.",
+      "C.She will use the tool since the R&D department has already evaluated it.",
+      "D.Evaluate the tool to ensure whether is robust enough for the new system and implement the same for the finance division."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: She cannot reject, use, or escalate without an evaluation; the program manager has to estimate the resource in the formulation sub-phase to be an input to the business case and the program charter. Reference is the standard for program management 5th edition, Page # 182."
+  },
+  {
+    "number": 15,
+    "q": "The program sponsor is responsible for securing financing for the program and selecting the program manager, who is responsible for conducting and managing the program. Who serves as the champion of change within the organization?",
+    "opts": [
+      "A.Program steering committee.",
+      "B.Program management office.",
+      "C.Program sponsor.",
+      "D.Program manager."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program manager should be the champion for change in the organization and understand the motivations of each stakeholder who could attempt to alter the course of the program or intentionally derail it and prevent the program from realizing one or more of its intended benefits or outcomes. Reference is the standard for program management 5th edition, Page # 99."
+  },
+  {
+    "number": 16,
+    "q": "A portfolio is a collection of projects, programs, subsidiary portfolios, and operations managed as a group to achieve strategic objectives, whereas a program consists of related projects, subsidiary programs, and program activities managed in a coordinated manner to obtain benefits not available from managing them individually. Given this context, which of the following differentiates a portfolio from a program?",
+    "opts": [
+      "A.Portfolio components are independent.",
+      "B.The portfolio is timely framed.",
+      "C.The components of the portfolio are related.",
+      "D.Temporary Endeavor."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: The various initiatives and work elements defined within portfolios mostly do not directly relate to one another and do not rely on each other to achieve benefits. In portfolios, the organization’s strategic plan and business cycle dictate the start or end of specific investments, and these investments may serve widely divergent objectives. And temporary endeavors associated with projects. So, the portfolio is independent. Reference is the standard for program management 5th edition, Page # 34."
+  },
+  {
+    "number": 17,
+    "q": "You have been assigned as the program manager of a critical program for your organization. You are in the definition phase, establishing program strategy alignment, which is initiated with the development of the business case. One of the key elements of program strategy alignment is the program risk management strategy, which must take the organization’s strategy into account by ____________.",
+    "opts": [
+      "A.Identify the program risks.",
+      "B.Establish the program risk thresholds.",
+      "C.Initial program risks assessment.",
+      "D.Develop the risk response strategy."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Strategy alignment requires program risk thresholds to take into account the organization’s strategy including its risk appetite. Reference is the standard for program management 5th edition, Page #76."
+  },
+  {
+    "number": 18,
+    "q": "You are managing a program to build a new university in your country. While working in the delivery phase, an unforeseen disaster occurs, causing the program to be delayed by one month. Given this context, what should you, as the program manager, do?",
+    "opts": [
+      "A.Use the contingency reserve to accelerate the program schedule.",
+      "B.Do nothing since the disaster is unknown.",
+      "C.Document the risk in the change log.",
+      "D.Use the management reserve to accelerate the program schedule."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Since the risk is unknown- unknown and occurs, you have to use a workaround and management reserve. Reference is the standard for program management Page #135 and the standard for project risk management."
+  },
+  {
+    "number": 19,
+    "q": "Because your program has the highest priority in the portfolio, the program governance board meets monthly, and each member receives a weekly status report. Which of the following is an effective way to communicate the overall plan and benefits to stakeholders?",
+    "opts": [
+      "A.Program benefits register.",
+      "B.Program risk register.",
+      "C.Program stakeholders register.",
+      "D.Program roadmap."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program roadmap is a key component of the program management plan. A program management plan is an effective way to communicate the overarching plan and benefits to stakeholders to build and maintain advocacy. The program management plan may be updated throughout the life cycle of the program. Reference is the standard for program management Page #74."
+  },
+  {
+    "number": 20,
+    "q": "A program has created a new service for an electrical company. You are now developing the program management plan following the approval of the program charter by the program steering committee. Which of the following will be the most useful in developing both the program charter and the program management plan?",
+    "opts": [
+      "A.Pareto analysis.",
+      "B.Delphi technique.",
+      "C.Ishikawa diagram.",
+      "D.SWOT analysis."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: There are various forms of analysis that may be used to assess the validity of a program’s business case and program management plan. Consideration of the results from one or more environmental analyses enables the program manager to highlight factors that could potentially impact the program. Representative examples of environmental analyses that may be performed or commissioned by the program manager may include comparative advantage analysis, feasibility studies, SWOT (strengths, weaknesses, opportunities, threats) analysis, assumptions analysis, and historical information analysis. Reference is the standard for program management Page #76."
+  },
+  {
+    "number": 21,
+    "q": "Your organization has been awarded the construction of a new city program. You, the sponsor, and the sponsoring organization are working closely to initiate studies, estimate scope, resources, and cost, and develop an initial risk assessment. In which sub-phase are you currently working?",
+    "opts": [
+      "A.Definition phase.",
+      "B.Planning phase.",
+      "C.Formulation sub-phase.",
+      "D.Component authorization and planning sub-phase."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: During the program formulation the sponsor, sponsoring organization, and the program manager works closely together to: 1- Initiate studies and estimates of scope, resources, and cost; 2- Develop an initial risk assessment and other high-level assessment (scope, finance, schedule, resource, change, quality, communication, procurement, information); and 3- Develop a program charter and program management plan with milestones. Reference is the standard for program management 5th edition, Page #143."
+  },
+  {
+    "number": 22,
+    "q": "During the program formulation sub-phase, the program business case, program charter, and program roadmap are developed. Which of these artifacts should contain the alternative solutions?",
+    "opts": [
+      "A.Program Charter.",
+      "B.Program Roadmap.",
+      "C.Program Business case.",
+      "D.None of the above."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The business case may include details about the program outcomes, approved concepts, issues, high-level risks and opportunity assessments, key assumptions, business and operational impacts, cost-benefit analysis, alternative solutions, financial analysis, intrinsic and extrinsic benefits, market demands or barriers, potential profits, social needs, environmental influences, legal implications, time to market, constraints, and the extent to which the program aligns with the organization’s strategic plan. Reference is the standard for program management 5th edition, Page #69."
+  },
+  {
+    "number": 23,
+    "q": "You are working in a pharmaceutical company and have recently been assigned as the program manager for a major drug development program. You have reviewed the business case and received approval from the governance board. You now want to authorize the program to use organizational resources by ____________.",
+    "opts": [
+      "A.Developing the program roadmap.",
+      "B.Program charter.",
+      "C.Program management plan.",
+      "D.Meeting with the stakeholders."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Approval of the charter formally authorizes the commencement of the program, provides the program manager with the authority to apply organizational resources to program phases, and connects the program to the organization’s ongoing work and strategic priorities. Reference is the standard for program management 5th edition, Page # 144."
+  },
+  {
+    "number": 24,
+    "q": "You are working in a construction company, and the sponsor has assigned you as the program manager for a major infrastructure program. The program business case has been approved by the program governance board. What is the next step?",
+    "opts": [
+      "A.Developing the program roadmap.",
+      "B.Develop the program charter.",
+      "C.Develop the program management plan.",
+      "D.Meeting with the sponsor."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The program business case serves as an input to the program charter and, subsequently, the program management plan. These three documents are established as part of program formulation activities. Reference is the standard for program management 5th edition Page # 68. Following the approval of the business case, the program steering committee authorizes the program by means of the program charter. Reference is the standard for program management 5th edition Page # 144."
+  },
+  {
+    "number": 25,
+    "q": "In an electrical equipment manufacturing company, you are the program manager for a program expected to design and build a new generation of protection equipment. The program may run for more than three years. You notice that stakeholders are confused about the reasons for initiating the program: some believe it is intended to increase organizational revenue, while others believe it is meant to reduce outages. Which of the following should you provide to all stakeholders to ensure a common understanding?",
+    "opts": [
+      "A.Program Charter.",
+      "B.Program business Case.",
+      "C.Program Scope Statement.",
+      "D.Program Management Plan."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The program manager cannot give the business case to all stakeholders since it contains all business calculations and investments and benefits but he can give them the program scope statement. The scope statement is the description of the program scope, major deliverables, assumptions, and constraints. The program scope statement documents the entire scope. It describes, in detail, the work required to create the program deliverables. It also provides a common understanding of the program scope among all stakeholders."
+  },
+  {
+    "number": 26,
+    "q": "The program sponsor is the individual responsible for securing financing for the program and selecting the program manager who is responsible for conducting and managing the program. Who is the champion of the program?",
+    "opts": [
+      "A.Program steering committee.",
+      "B.Program management office.",
+      "C.Program sponsor.",
+      "D.Program manager."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The program sponsor is an individual or a group that provides resources and support for the program and is accountable for enabling success. The program sponsor is often the champion of the program. Reference is the standard for program management 5th edition, Page # 101."
+  },
+  {
+    "number": 27,
+    "q": "The final performance report of your program shows that the benefits realization doesn’t meet the acceptance criteria. What should the program manager do?",
+    "opts": [
+      "A.Impact and probability analysis.",
+      "B.Quantitative risk analysis.",
+      "C.Define the root causes by using Ishikawa.",
+      "D.Implement the fallback plan."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The program manager has to define the root cause, then create corrective actions to ensure that the benefits will be delivered as planned."
+  },
+  {
+    "number": 28,
+    "q": "You have assigned a quality manager to monitor the quality of all projects in the program. In which phase are you working now?",
+    "opts": [
+      "A.Program closure phase.",
+      "B.Program delivery phase.",
+      "C.Program set up phase.",
+      "D.Project delivery phase."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Throughout the program delivery phase, individual components are initiated, planned, executed, monitored, transitioned, and closed, while benefits are delivered, transitioned, and sustained. Reference is standard for program management 5th edition, page#141."
+  },
+  {
+    "number": 29,
+    "q": "Kelly is a program manager for the improvement of the accounting system in her organization. The program includes 10 projects. How will she select the project managers?",
+    "opts": [
+      "A.By identifying the roles and responsibilities.",
+      "B.By creating a skills inventory.",
+      "C.By interviewing the program managers.",
+      "D.Request your sponsor to select the appropriate project managers."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The use of a skills inventory can be invaluable for meeting a firm's goals and objectives and for making better management and human resource decisions. A skills inventory summarizes the skills, education, and experiences of current employees."
+  },
+  {
+    "number": 30,
+    "q": "You are assigned to a program to reduce the number of product defects to 15%. This is an example of.............",
+    "opts": [
+      "A.Success factor.",
+      "B.Metrics.",
+      "C.Benefit.",
+      "D.Goal."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: This is an example of the tangible and quantifiable benefit. Some benefits are relatively certain, easily quantifiable, and may include concrete or finite conditions, such as the achievement of an organization’s financial objectives (e.g., a 20 % increase in revenue or gross margin) or the creation of a physical product or service for consumption or utility. Reference is standard for program management 5th edition, page#81."
+  },
+  {
+    "number": 31,
+    "q": "MAG is an electrical equipment manufacturing company. You are a program manager of a program that is expected to design and build a new generation of power transformers. The program is considered a critical change in the organization and you expect that this change will not be well received by employees. Now, you want to provide an integrated view of the perspectives of the stakeholders and committees and you need to plan the change actions. Within the above context, you should have strong.",
+    "opts": [
+      "A.Communication skills.",
+      "B.Integration skills",
+      "C.Analytical skills.",
+      "D.Change management skills"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Change management skills that enable effective engagement with individual stakeholders and governance and review committees, to gain the necessary agreements, alignment, and approvals when program strategies or plans need to be adapted. The program manager should provide an integrated view of the perspectives of stakeholders and committees whenever a program interacts with multiple committees as part of an organization’s program review and approval process. Reference is the standard for program management 5th edition, page#22."
+  },
+  {
+    "number": 32,
+    "q": "Your organization has been awarded a new program. You are assigned as a program manager of that program; you have identified the stakeholders and now you are analyzing them through questionnaires and surveys. Which of the following is the best to gather the key information?",
+    "opts": [
+      "A.Through open-ended questions to elicit stakeholder feedback.",
+      "B.Through closed-ended questions to elicit stakeholder feedback.",
+      "C.Through Yes/No questions to elicit stakeholder feedback.",
+      "D.Through checklist to elicit stakeholder feedback."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: This information may be obtained through historical information, individual interviews, focus groups, or questionnaires and surveys. Questionnaires and surveys allow the program team to solicit feedback from a greater number of stakeholders than is possible with interviews or focus groups. Regardless of the technique used, key information should be gathered through open-ended questions to elicit stakeholder feedback. Reference is the standard for program management 5th edition, page#103."
+  },
+  {
+    "number": 33,
+    "q": "You are assigned as a program manager for changing the paper system to an automated system in your organization. This change will reduce the number of employees in the organization and will benefit the organization by 50% savings in salaries payment. Within the above context, what should you do first?",
+    "opts": [
+      "A.Foster the relationship with the impacted stakeholders to enhance their support for the program.",
+      "B.Perform stakeholder analysis through historical analysis, personal experience, interviews, knowledge base, and review of formal agreements",
+      "C.Define and maintain communications adapted to different stakeholders, including sponsors, in order to ensure their support for the program.",
+      "D.Understand the organizational culture and acceptance of change by the stakeholders."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: As part of the stakeholder analysis and engagement planning, the following aspects for each stakeholder are taken into consideration: 1- Organizational culture and acceptance of change, 2-Attitudes about the program and its sponsors, 3- Relevant phase(s) applicable to stakeholders specific engagement, 4- Expectation of program benefits delivery, 5- Degree of support or opposition to the program benefits, and 6-Ability to influence the outcome of the program. Reference is standard for program management 5th edition, page#105."
+  },
+  {
+    "number": 34,
+    "q": "Zunda is a program manager for his organization's extension program. He and the team are discussing how they will monitor the achievement of the benefits. All agreed to use key performance indicators. Within the above context, in which phase does he identify the key performance indicators for each benefit?",
+    "opts": [
+      "A.Benefits transition phase.",
+      "B.Benefits identification phase.",
+      "C.Benefits sustainment phase.",
+      "D.Benefits realization phase."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Key performance indicators are identified in the identification phase and their associated quantitative and qualitative measures are defined and elaborated in the next phase, where the program benefits register is updated. Reference is the standard for program management 5th edition, pages#84,85."
+  },
+  {
+    "number": 35,
+    "q": "Your program contains 7 projects. Now you are estimating the contingency reserve required for the program. According to the quantitative analysis, you have allocated 500,000$ as a contingency reserve for each project. Which of the following is correct about the contingency reserve?",
+    "opts": [
+      "A.Program level contingency reserve is equal to the summation of contingency reserves of the projects in the program.",
+      "B.The program contingency reserve is not a substitute for the component contingency reserve, which is held at the component level",
+      "C.Program level contingency reserve is equal to the summation of contingency reserve of the risky projects only.",
+      "D.Program contingency reserve calculated according to the management presentation only."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The program manager may hold contingency reserves at the program level to support risk responses. The program contingency reserve is not a substitute for the component contingency reserve, which is held at the component level. Reference is standard for program management 5th edition, page#169."
+  },
+  {
+    "number": 36,
+    "q": "You and the sponsor of your program are reviewing a document that includes key performance indicators and thresholds for evaluating their achievement. What are you reviewing?",
+    "opts": [
+      "A.Benefits management plan.",
+      "B.Risk register.",
+      "C.Program architecture.",
+      "D.Benefits register"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The benefits register is developed at the benefits identification phases and includes the following.:-1-List of planned benefits, benefits planned per period (ideally, quantitatively), and benefits achieved (ideally, quantitatively); 2- Mapping of the planned benefits to the program components, as reflected in the program management plan; 3- Description of how each benefit will be measured; 4- Key performance indicators and thresholds for evaluating their achievement; 5- Risk assessment and probability for achieving the benefit; 6- Status or progress indicator for each benefit; 7- Target dates and milestones for benefits achievement; and 8- Person, group, or organization responsible for delivering each benefit. Reference is the standard for program management 5th edition, page#85."
+  },
+  {
+    "number": 37,
+    "q": "In your program, the first stakeholder group expects that the benefit XYZ is 10%, the second group expectation is 15%, and the third group is 20%. What will you do to set clear stakeholder expectations?",
+    "opts": [
+      "A.Use negotiation skills.",
+      "B.Use soft skills.",
+      "C.Use benefits register.",
+      "D.Use management skills."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: The program manager may utilize strong communication, negotiation, and conflict resolution skills to help defuse stakeholder opposition to the program and its stated benefits. Large programs with diverse stakeholders may also require facilitated negotiation sessions among stakeholders or stakeholder groups when their expectations conflict. Reference is the standard for program management 5th edition, Page #106."
+  },
+  {
+    "number": 38,
+    "q": "Ted is a program manager of the construction of a steel factory. He has estimated the completion time of 5 years, other program managers in the organization estimate are 6 years, and the subject matter expert estimate is 7 years. What is the expected period to complete the program?",
+    "opts": [
+      "A.5 years.",
+      "B.7 years.",
+      "C.6 years.",
+      "D.8 years."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "Correct answer is C: Pert = (O +4 M + P)/6 = (5 + 6*4 + 7)/6 = 6 Years."
+  },
+  {
+    "number": 39,
+    "q": "Ted is recently assigned as a program manager for the construction of public facilities in his city. He started to develop a document that includes the Cost-Benefit Analysis. What is that document?",
+    "opts": [
+      "A.Program Charter.",
+      "B.Program Roadmap.",
+      "C.Program management plan.",
+      "D.Program Business Case."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The business case may include details about the program outcomes, approved concepts, issues, high-level risks and opportunity assessments, key assumptions, business and operational impacts, cost-benefit analysis, alternative solutions, financial analysis, intrinsic and extrinsic benefits, market demands or barriers, potential profits, social needs, environmental influences, legal implications, time to market, constraints, and the extent to which the program aligns with the organization’s strategic plan. The business case describes the intent and authority behind the drivers of the program and the underlying philosophy of the business need. Reference is the standard for program management Page #69."
+  },
+  {
+    "number": 40,
+    "q": "Some of the stakeholders in your program are unaware of the program and don’t care about the program, they did not attend the program meetings and they never support you and the program. Within the above context, what should you do?",
+    "opts": [
+      "A.Develop and foster relationships with stakeholders.",
+      "B.Send email to all stakeholders to engage them.",
+      "C.Send to them an invitation for a meeting and inform them that they must attend.",
+      "D.Escalate the issue to the program steering committee."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Develop and foster relationships with stakeholders, including sponsors, in order to improve communication and enhance their support for the program. Exam content outline domain4/Task7."
+  },
+  {
+    "number": 41,
+    "q": "Which of the following documents is created in the benefits analysis and planning phase and will become the reference during the program’s performance?",
+    "opts": [
+      "A.Benefits register.",
+      "B.Stakeholders register.",
+      "C.Stakeholders engagement plan.",
+      "D.Benefits management plan."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The purpose of the benefits analysis and planning phase is to establish the program benefits management plan and develop the benefits metrics and framework for monitoring and controlling both the components and the measurement of benefits within the program. The benefits management plan is the baseline document that guides the delivery of benefits during the program’s performance. Reference is standard for program management 5th edition, pages #85&87."
+  },
+  {
+    "number": 42,
+    "q": "GKK is an organization for large and complex construction projects and programs. GDA got a new university construction program. The sponsor of the program assigned you as a program manager. Now you are in the formulation sub-phase estimating the high-level financial and non-financial benefits of the program to ……….",
+    "opts": [
+      "A.Develop, validate, and assess the program objectives and alignment with the organization’s strategic plan.",
+      "B.Ensure stakeholder alignment and program deliverability.",
+      "C.Obtain/maintain funding authorization.",
+      "D.Enable informed program decision-making."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Estimate the high-level financial and non-financial benefits of the program in order to obtain/maintain funding authorization and drive the prioritization of projects within the program. Reference is Exam content outline domain1/task7."
+  },
+  {
+    "number": 43,
+    "q": "The sponsor of your program has asked you about the program Payment schedules that identify the schedules and milestones where funding is received by the funding organization. The program Payment schedules are outputs of.",
+    "opts": [
+      "A.Program schedule management planning.",
+      "B.Program financial framework establishment.",
+      "C.Program cost budgeting.",
+      "D.Program cost estimates."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The outputs of the program cost budgeting include 1- Updates to the program budget baseline, 2- Program payment schedules, and 3- Component payment schedules. Reference is standard for program management 5th edition, page#199."
+  },
+  {
+    "number": 44,
+    "q": "Effective governance helps to ensure that the promised outcomes are achieved and delivered for the organization to realize the intended benefits. Therefore the governance will focus on the analysis and assessment of the strategic alignment and.........",
+    "opts": [
+      "A.Benefits transition.",
+      "B.Sustainment activities.",
+      "C.Risk implications.",
+      "D.Value delivery."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Effective governance helps ensure that the promised outcomes are achieved and delivered for the organization to realize the intended benefits. The resulting benefits review requires analysis of the planned versus actual benefits across a wide range of factors, including the key performance indicators. In particular, the following aspects should be analyzed and assessed during the benefits delivery phase: 1- Strategic alignment and 2- Value delivery. Reference is standard for program management 5th edition, page#91."
+  },
+  {
+    "number": 45,
+    "q": "You are a program manager for the development of a new air conditioning program. Now you and your team are developing activities that verify the integration, transition, and closure of the program and its components meet or exceed the benefit realization criteria. In which phase are you working now?",
+    "opts": [
+      "A.Benefits analysis and planning phase.",
+      "B.Benefits sustainment phase.",
+      "C.Benefits transition phase.",
+      "D.Program formulation sub-phase."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Activities that make up benefits transition include 1-Verifying that the integration, transition, and closure of the program and its components meet or exceed the benefit realization criteria established to achieve the program’s strategic objectives. 2- Developing a transition plan to facilitate the ongoing realization of benefits when turned over to the impacted operational areas. Reference is standard for program management 5th edition, page#91."
+  },
+  {
+    "number": 46,
+    "q": "In the benefits review meeting, the sponsor is discussing a document that identifies the risks, processes, measures, metrics, and tools necessary to ensure the continued realization of the benefits delivered. What is he talking about?",
+    "opts": [
+      "A.Program change management plan.",
+      "B.Benefits register.",
+      "C.Program sustainment plan.",
+      "D.Program benefits management plan."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: A benefits sustainment plan should be developed prior to program closure to identify the risks, processes, measures, metrics, and tools necessary to ensure the continued realization of the benefits delivered. Reference is standard for program management 5th edition, page#94."
+  },
+  {
+    "number": 47,
+    "q": "Ted is the program manager, he decided to perform continuous viability of interfaces with other products, services, capabilities, or results to provide the benefits expected by the customers owning and operating them. Which type of activities is he doing?",
+    "opts": [
+      "A.Benefits Analysis and planning activities",
+      "B.Benefits sustainment activities.",
+      "C.Benefits transition activities.",
+      "D.Benefits identification activities."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Activities that make up benefits sustainment include but are not limited to: Monitoring the continued suitability of the deployed product, service, capability, or results to provide the benefits expected by the customers owning and operating it. This may include the continued viability of interfaces with other products, services, capabilities, or results and the continued completeness of the functionality. Reference is standard for program management 5th edition, page#95."
+  },
+  {
+    "number": 48,
+    "q": "During the delivery phase, you request the program team to evaluate the key performance indicators related to program financials, compliance, quality, safety, and stakeholder satisfaction in order to monitor the delivery of benefits. These activities may result in corrective actions that may require",
+    "opts": [
+      "A.Develop the probability and impact matrix.",
+      "B.Program components to be added, changed, or terminated.",
+      "C.Develop the program scope statement.",
+      "D.Change the program charter."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Corrective action may also need to be taken as a result of evaluating program risks and key performance indicators. Components may require modification due to performance related to program financials, compliance, quality, safety, and/or stakeholder satisfaction. These corrective actions may require that program components be added, changed, or terminated during the benefits delivery phase. Reference is standard for program management 5th edition, page#89,90."
+  },
+  {
+    "number": 49,
+    "q": "You are a program manager for a 500 km highway road construction. The program contains five projects, one of the project managers discuss with you a change in the project scope that added new features in the scope and will not impact other projects. What is your advice to the project manager?",
+    "opts": [
+      "A.Advise him to escalate the matter to the project sponsor",
+      "B.Advise him to escalate the matter to the program governance board.",
+      "C.Advise him to discuss the matter with the project change control board.",
+      "D.Advise him to do nothing."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The change will not impact any other components in the program, so the matter is internal in the project. The project manager has to follow the change request procedures in the project through the project CCB."
+  },
+  {
+    "number": 50,
+    "q": "You are a program manager of a critical program in your organization. You have temporarily assigned three engineers for 7 days only from the risk department to develop the program risk management plan. When will these resources be assigned permanently?",
+    "opts": [
+      "A.During Program Infrastructure development.",
+      "B.During the program transition.",
+      "C.During the project delivery phase.",
+      "D.During program benefits delivery."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Although the program manager is assigned during program definition, the program management core team is designated as part of establishing the program infrastructure. The core team members may not necessarily be assigned full- time to the program. Reference is standard for program management 5th edition, page#178."
+  },
+  {
+    "number": 51,
+    "q": "One of the sponsors is in conflict with another sponsor about the materials and the equipment. This conflict may impact the program schedule. What should the program manager do to resolve this conflict?",
+    "opts": [
+      "A.Hold a meeting between the two sponsors and the program steering committee to resolve the conflict.",
+      "B.Hold a meeting for all the key stakeholders to resolve the conflict.",
+      "C.Use a questionnaire and survey to solicit the stakeholders' feedback regarding the conflict.",
+      "D.Send change request to the program governance board."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: This is a risk that will delay the program and can’t be addressed by the program manager because of the conflict between sponsors, so the program manager has to escalate to the governance board to resolve during the meeting. The program steering committee resolves and remediates escalated program issues and risks. Program managers manage program risks and issues and escalate critical risks and issues beyond the program manager’s control to the steering committee. Reference is standard for program management 5th edition, pages #121&123."
+  },
+  {
+    "number": 52,
+    "q": "The program budget should include the costs for each individual component as well as costs for the resources to manage the program itself. Which of the following is required for the above activities?",
+    "opts": [
+      "A.Scope management plan.",
+      "B.Schedule management plan.",
+      "C.Program information management plan.",
+      "D.Components cost estimates."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program budgets should include the costs for each individual component as well as costs for the resources to manage the program itself, so the component cost estimates are required to integrate the cost of the components into the program budget baseline. Reference is standard for program management 5th edition, page#198."
+  },
+  {
+    "number": 53,
+    "q": "You are a program manager of a complex program. The program has 20 projects spread over 20 countries with different languages. The project managers face difficulties to collect and archive the information. The project managers send you reports in different languages and you have to collect all these reports and send other reports in many formats to the key stakeholders. Which of the following will help you?",
+    "opts": [
+      "A.Program management information system PMIS.",
+      "B.Program management plan.",
+      "C.Stakeholders engagement plan.",
+      "D.Scope management plan."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: The program’s information management system is determined. Information technology allows for the rapid dissemination of large amounts of data to a large number of recipients, which requires careful planning and setup of the program’s information management system. Reference is standard for program management page#116. Develop and/or utilize the program management information system), and integrate different processes as needed, in order to manage program information and communicate status to stakeholders. Exam content outline domain5/task5."
+  },
+  {
+    "number": 54,
+    "q": "You are a program manager of a complex program. The program has 15 projects spread over 15 countries with different languages. Therefore you need strong configuration management tools and a change management system. Which of the following will help you?",
+    "opts": [
+      "A.Program financial framework.",
+      "B.Stakeholders engagement plan.",
+      "C.Scope management plan.",
+      "D.Program management information system PMIS."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program management information system (PMIS) consists of tools used to collect, integrate, and communicate information critical to the effective management of one or more organizational programs. An effective PMIS incorporates the following:1- Software tools; 2- Documents, data, and knowledge repositories; 3- Configuration management tools; 4- Change management system; 5- Risk database and analysis tools; 6- Financial management systems; 7- Earned value management activities and tools; 8- Requirements management activities and tools; and 9- Other tools and activities as required. Reference is standard for program management 5th edition, page#178."
+  },
+  {
+    "number": 55,
+    "q": "You are analyzing the stakeholder expectations and requirements across the constituent projects to define the standard measurement criteria for success for all constituent projects. Why are you doing these activities?",
+    "opts": [
+      "A.To establish the program infrastructure.",
+      "B.To monitor and control the program.",
+      "C.To develop the communication management plan.",
+      "D.To develop the PMIS."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Define standard measurement criteria for success for all constituent projects by analyzing stakeholder expectations and requirements across the constituent projects in order to monitor and control the program. Exam content outline domain2/task5."
+  },
+  {
+    "number": 56,
+    "q": "What is the purpose of the phase-gate review?",
+    "opts": [
+      "A.Assess the strategic alignment of the program and its components with the intended goals of both the program and the organization, as well as review if the benefits have been realized as per plan.",
+      "B.Assess the stage gate requirements.",
+      "C.Assessment and estimation of the scope, change management, and Initial program cost.",
+      "D.Create the Work breakdown structure for the program and its constituent projects."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "Correct answer is A: The governance framework endorses reviews of programs at key decision points in the program life cycle. These reviews are conducted at times that coincide with the initiation or completion of significant segments of a program to enable governance to approve or disapprove the passage of a program from one significant segment to another. They also facilitate the review and approval of any required changes to the program at key decision points. By conducting reviews, the program steering committee has the opportunity to confirm its support for continuation of the program as defined or to initiate recommendations for adaptive changes to the program’s strategy, improving the program’s ability to pursue and deliver its intended benefits. Reference is standard for program management 5th edition, page# 115, 116."
+  },
+  {
+    "number": 57,
+    "q": "Assume you are assigned as a program manager. Your program includes 6 projects and 3 subsidiary programs. During the execution of the program, two of the project managers sent you issues. The first issue from the project manager of project X impacts his project performance only, and the second issue from the project manager of project Y will impact other projects in the program. As a program manager, what project will you focus on?",
+    "opts": [
+      "A.Project X.",
+      "B.Project Y.",
+      "C.Both projects.",
+      "D.Nothing."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The program manager has to focus on project Y because it will impact overall program performance. The program manager manages interdependencies between components within the program. The program manager monitors and manages program risks, performance, and communications. Reference is standard for program management 5th edition, page#123."
+  },
+  {
+    "number": 58,
+    "q": "You are assigned as a program manager of the construction of the ASA University. The project managers of the constituent projects are developing their communication plans; you have noticed that only the project manager of project X has prepared the communication plan for his project. Within this context what will you do as a program manager?",
+    "opts": [
+      "A.Ask all project managers to use the communication plan of project X.",
+      "B.Ask them to Use the program communication plan in their projects.",
+      "C.Involve the PMO of the program to provide a communication plan that can be customized for all projects inside the program.",
+      "D.Ask them to manage and lead their projects without a communication plan."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The program management office (PMO) facilitates the sharing of resources, methodologies, tools, and techniques. It defines standard program management processes and procedures that will be followed; provides training to ensure that standards and practices are well understood and supports program communications. Reference is standard for program management 5th edition, pages # 122."
+  },
+  {
+    "number": 59,
+    "q": "You are working on the planning sub-phase developing the program work breakdown structure to determine, plan, and assign the program tasks and the deliverables. What are the components of the program WBS?",
+    "opts": [
+      "A.Program management artifacts, all program components, components deliverables, program management deliverables, procedures, standards, processes, and PMO support deliverables.",
+      "B.All outputs of the program support activities and all program deliverables.",
+      "C.All program components, component work packages, program artifacts, their deliverables, procedures, standards and processes.",
+      "D.Work packages of each component, component artifacts, procedures, standards, and processes"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: A program WBS is a deliverable-oriented hierarchical decomposition encompassing the total scope of the program, and it includes the deliverables to be produced by the constituent components. Elements not in the program WBS are outside the scope of the program. The program WBS includes, but is not limited to, program management artifacts such as plans, procedures, standards, processes, program management deliverables, and program management office (PMO) support deliverables. Reference is standard for program management 5th edition, page#197."
+  },
+  {
+    "number": 60,
+    "q": "The following programs are given:- Program X: Estimated cost is 200, 000M$, Annual cash inflow is 50,000M$. Program Y: Estimated cost is 500,000M$, Annual cash inflow is 150,000M$. Program Z: Estimated cost is 600,000M$, Annual cash inflow is 160,000M$. Program W: Estimated cost is 1000,000M$, Annual cash inflow is 450,000M$. Within the above context which program will be selected?",
+    "opts": [
+      "A.Program X",
+      "B.Program Y",
+      "C.Program Z",
+      "D.Program W"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The payback period for program X is 200,000/50000 = 4 years. The payback period for program Y is 500,000/150000 = 3.3 years. The payback period for program Z is 600,000/160000 = 3.75 years. The payback period for program W is 1000,000/450000 = 2.2 years. So program W has the shortest payback period, program W will be selected."
+  },
+  {
+    "number": 61,
+    "q": "You are a program manager for a new road construction program. Your program contains 15 projects and 2 subsidiary programs. The program needs very strong communications management, so you and the component managers are working closely during the communications planning to develop an appropriate communication management plan to achieve the communication goals. What are the three communication channels in the program?",
+    "opts": [
+      "A.Sponsor, component managers, and client.",
+      "B.Sponsor, component managers, and program governance board.",
+      "C.Sponsor, client, and stakeholders",
+      "D.Stakeholders, program steering committee, and component managers"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Eliminate the options that have stakeholders(C &D), stakeholders maybe hundreds and not specific. Option B is without the client, so option A is the best."
+  },
+  {
+    "number": 62,
+    "q": "You are a program manager of a large program. Now you are working closely with the component managers to develop the master schedule. What are the major components of the master schedule?",
+    "opts": [
+      "A.Dates of components, their key interdependencies, and significant milestones and components durations.",
+      "B.Dates of components, their key interdependencies, and program scope statement.",
+      "C.Dates of components, their key interdependencies, program WBS.",
+      "D.Dates of components, their key interdependencies, and significant milestones and components schedules."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: The dates of components, their key interdependencies, significant milestones, and components' durations, all are included in the program master schedule. Program WBS is a tool used to develop the master schedule. The scope statement is not a component of the master schedule. The master schedule defines the component schedule but does not contain it. Reference is the standard for program management 5th edition, Page #197."
+  },
+  {
+    "number": 63,
+    "q": "KLACO is a petrochemical organization, that wants to start a new critical program for the production line of light materials that will be used in car manufacturing. The sponsor proposed you be the program manager, but you are not qualified and don’t have experience in program management. What should you do?",
+    "opts": [
+      "A.Accept the new position and study to improve your knowledge.",
+      "B.Ask the sponsor to teach you how to manage programs.",
+      "C.Reject this position since you are not qualified and don’t have program management experience.",
+      "D.Ask your colleagues to help you in the program management."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The successful program manager uses knowledge, experience, and leadership effectively to align the program’s approach with the organization’s strategy, improve the delivery of program benefits, enhance collaboration with stakeholders and program steering committees, and manage the program life cycle. If you are not qualified the program may be misaligned with the organization's strategy and may be subject to cancelation."
+  },
+  {
+    "number": 64,
+    "q": "A key stakeholder complains that he isn’t receiving the status report on time, what should you do as a program manager?",
+    "opts": [
+      "A.Update the stakeholder register.",
+      "B.Develop the required report.",
+      "C.Review stakeholder engagement plan.",
+      "D.Review communication management plan."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program communication management plan includes who needs what information, when they need it, how it will be given to them, and by whom. Reference is the standard for program management, 5th edition, page#185."
+  },
+  {
+    "number": 65,
+    "q": "",
+    "opts": [
+      "A.In your program, you need to select 2 out of 5 project managers. You received their recommendations from the functional manager. What will you do?",
+      "B.Select based on the skill set and the project need.",
+      "C.Identify the roles and responsibilities.",
+      "D.Ask your sponsor to assign a suitable project manager.",
+      "E.Escalate to the governance board."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Selection of the project manager should be by their skills experience and the requirements of the projects. A project that is complex because of technical design issues may require a project manager with an engineering or technical background; a project that is complex because it involves many hundreds or thousands of interconnected activities may require a project manager with extensive background and experience in project management."
+  },
+  {
+    "number": 66,
+    "q": "In your program, a project manager went to an interview with the customer, but the customer rejected him, what is your next step?",
+    "opts": [
+      "A.Sent another profile to the customer.",
+      "B.Check project required skills set and take necessary action.",
+      "C.Escalate to the program governance board.",
+      "D.Ask the customer about the reason for rejection."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The next step you should review the project's required skills and then take the action or escalate to the program governance board."
+  },
+  {
+    "number": 67,
+    "q": "SNTCo is a large company that has gotten a new program in your city. Your city has limited resources but this program is an important program for your company. Your component managers identified problems in efficiency and consistency among the project human resources management. You have been directed to keep resource usage at a constant level to enhance productivity. What is your decision?",
+    "opts": [
+      "A.Use the resources leveling technique.",
+      "B.Update program resource management plan.",
+      "C.Do a SWOT analysis.",
+      "D.Update the program master schedule."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Resource leveling is a technique in which start and finish dates are adjusted based on resource constraints with the goal of balancing the demand for resources with the available supply. Resource leveling can be used when shared or critically required resources are available only at certain times or in limited quantities or are over-allocated, such as when a resource has been assigned to two or more activities during the same time period or there is a need to keep resource usage at a constant level. Pmbok6 page#211."
+  },
+  {
+    "number": 68,
+    "q": "In which document will you define the metrics ( including key performance indicators) and procedures to measure benefits?",
+    "opts": [
+      "A.Program Roadmap.",
+      "B.Program charter.",
+      "C.Benefits register.",
+      "D.Program benefits management plan."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The benefits management plan should define the metrics (including key performance indicators) and procedures to measure benefits. Reference is the standard for program management, 5th edition page#88"
+  },
+  {
+    "number": 69,
+    "q": "The Sponsor of your program identified mandatory changes that should be implemented but these changes will delay the program, what should you do next?",
+    "opts": [
+      "A.Implement the changes immediately.",
+      "B.Analyze impact and escalate to the sponsor.",
+      "C.Analyze the impact and escalate to the program steering committee.",
+      "D.Capture the changes and assess how they will impact the program."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The question asks about the next step. The next step is to capture the change request in the change log then start impact analysis then take the decision if within your authority. If the decision is more than your authority you have to escalate the request to the governance board."
+  },
+  {
+    "number": 70,
+    "q": "You are the program manager of the construction of the new central park in your city. Now you and your team are establishing the performance baseline for the program and communicating program performance metrics to the key stakeholders. In which phase are you working now?",
+    "opts": [
+      "A.Benefits identification phase.",
+      "B.Benefits delivery phase.",
+      "C.Benefits analysis and planning phase.",
+      "D.Benefits transition phase."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Activities that make up benefits analysis and planning include 1- Establishing the benefits management plan that will guide the work through the remainder of the program, 2- Defining and prioritizing program components and their interdependencies, 3- Defining the key performance indicators and associated quantitative measures required to effectively monitor the delivery of program benefits, 4- Establishing the performance baseline for the program and communicating program performance metrics to the key stakeholders, and 5- Updating positive and negative risks to benefits as more information becomes known. Reference is the standard for program management 5th edition, page#85."
+  },
+  {
+    "number": 71,
+    "q": "You are a program manager of an important program. One of your component managers escalates to you a change request that will benefit your organization but will impact the schedule and the quality of the overall program. The program is already delayed and the new changes will increase the delay and risk, you are against this change request. What will the project manager do next?",
+    "opts": [
+      "A.Do nothing because he has to follow the decision of the program manager.",
+      "B.Escalate to the program sponsor.",
+      "C.Escalate to the project steering committee.",
+      "D.Escalate to the program steering committee."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The project manager already escalated to the program manager but he refused. Since the change will benefit the organization, the project manager has to escalate to the next step (program steering committee)."
+  },
+  {
+    "number": 72,
+    "q": "You are a program manager for a cars manufacturer company. You started a program for a new-generation car. The team members are composed and the stakeholders are identified. Which of the following are key stakeholders?",
+    "opts": [
+      "A.Third-party contractors, Project management office, and agents",
+      "B.Government regulatory agencies, Potential customers, and competitors.",
+      "C.Local car dealers, factory workers, and officers.",
+      "D.President of logistics, potential customers, and corporate executives"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The key stakeholders of the program are: Program sponsor, Program steering committee, Portfolio Manager, Program Manager, Project manager, Program team members, Project team members, funding organization, performing organization, Program management office, Customers, potential customers, suppliers, Regulatory agencies, Affected individuals or organizations, and other groups. Reference is standard for program management 5th edition, page#101,102"
+  },
+  {
+    "number": 73,
+    "q": "You are a program manager of a construction program. Your program contains 4 projects. Now you are in the delivery phase and you have some earned value calculations. According to the values in the below table, what is the Estimate at completion (EAC) for project B?",
+    "opts": [
+      "A.800,000",
+      "B.860,000",
+      "C.920,000",
+      "D.750,000"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "Correct answer is D: EAC for project B= BAC/CPI= 600,000/0.8 =750,000"
+  },
+  {
+    "number": 74,
+    "q": "ZUA is an international company; they won the construction of the new airport in your city. The sponsor assigned you as a program manager. Now you have completed the qualified seller list. What is the next action to get a solution?",
+    "opts": [
+      "A.Develop a procurement management plan.",
+      "B.Send RFP.",
+      "C.Sign the contract.",
+      "D.Bidders Conference."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Send the request for a proposal to get the solution. RFP is a type of procurement document used to request proposals from prospective sellers of products or services. In some application areas, it may have a narrower or more specific meaning. The procurement plan already has been developed. Bidders Conference and Sign the contract after RFP. The procurement sequence is RFI, RFP/RFQ, Bidders conference questions, Bidders conference answers, and Contract."
+  },
+  {
+    "number": 75,
+    "q": "Your company has decided to develop a new software system; you have been selected as a program manager for this program. You are planning to have the software from the vendors. What will you do first?",
+    "opts": [
+      "A.Send RFQ.",
+      "B.Send RFI.",
+      "C.Send IFB.",
+      "D.Buy from market."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: In procurement, the first point is collecting information about the solution or the product by RFI, then RFP to get the technical solutions or RFQ. The procurement sequence is RFI, RFP/RFQ, Bidders conference questions, Bidders conference answers, and Contract."
+  },
+  {
+    "number": 76,
+    "q": "The sponsor of your company's IT system improvement program assigned you as a program manager for the same program. The sponsor has informed you that the new system will be provided by vendors. Now you are working on the procurement activity as a part of the program procurement plan. Which of the following inputs can help you to select the vendor?",
+    "opts": [
+      "A.Risk register.",
+      "B.Change log.",
+      "C.Change management plan.",
+      "D.Benefits management plan."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: The risk register is input to the procurement planning activities. The risk register provides the list of risks, along with the results of risk analysis and risk response planning. Some risks are transferred via a procurement agreement. Also, some risks can prevent some vendors."
+  },
+  {
+    "number": 77,
+    "q": "You are a program manager of an organization-wide process improvement program. You have submitted the benefits register to the appropriate stakeholders to define and approve key performance indicators and other measures that will be used to monitor the program's performance. In which benefits phase are you?",
+    "opts": [
+      "A.Benefits identification phase.",
+      "B.Benefits sustainment phase.",
+      "C.Benefits delivery phase.",
+      "D.Benefits analysis and planning phase."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The benefits register, initiated during benefits identification, is updated during benefits analysis and planning. At this time, program benefits are mapped to the program components based on the program roadmap. The benefits register is then reviewed with the appropriate stakeholders to define and approve key performance indicators and other measures that will be used to monitor program performance. Reference is standard for program management 5th edition, page#88."
+  },
+  {
+    "number": 78,
+    "q": "In your program, you are reviewing the projects of the program. Which project should you focus on it? Project A (ROI= 8%, NPV=200000, CPI=0.30 SPI=3 and IRR=6). Project B (ROI= 10%, NPV=250000, CPI=3 SPI=4 and IRR=8). Project C (ROI=12%, NPV =300000, CPI=4 SPI=6 and IRR=5). Project D (ROI=14%, NPV=350000, CPI=0.45 SPI=0.65 and IRR=8).",
+    "opts": [
+      "A.Project A.",
+      "B.Project B.",
+      "C.Project C.",
+      "D.Project D."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The best project for investment is project D because it has the best ROI, NPV, and IRR. The project is behind the schedule and over budget, so you have to focus on it to rectify these problems."
+  },
+  {
+    "number": 79,
+    "q": "You are a member of the programs selection committee. You are comparing five programs. Which of the following will be used for program selection?",
+    "opts": [
+      "A.ROI.",
+      "B.CPI.",
+      "C.SPI.",
+      "D.TCPI."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Return on investment (ROI) is a financial metric of profitability that is widely used to measure the return or gain from an investment. ROI is a simple ratio of the gain from an investment relative to its cost. It is as useful in evaluating the potential return from a stand-alone investment as it is in comparing returns from several investments."
+  },
+  {
+    "number": 80,
+    "q": "You and your team are completing the program performance analysis report by comparing final values to planned values for scope, quality, cost, schedule, and resource data. What is the next step?",
+    "opts": [
+      "A.Execute the transition and/or close-out of all program and constituent project plans.",
+      "B.Ensure stakeholder alignment and program deliverability.",
+      "C.Obtain stakeholder approval for program closure.",
+      "D.Enable informed program decision-making."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Obtain stakeholder approval for program closure in order to initiate close-out activities. Exam content outline domain2/Task32."
+  },
+  {
+    "number": 81,
+    "q": "You are the program manager for one of the critical programs in your organization. Now you are in the post-review meeting with the stakeholders presenting the program performance report in order to obtain feedback and capture lessons learned. What is the next step?",
+    "opts": [
+      "A.Obtain stakeholders approval for program closure.",
+      "B.Meet program objectives and/or ongoing operational sustainability.",
+      "C.Complete the program performance analysis report by comparing final values to planned values.",
+      "D.Report lessons learned and best practices observed and archive to the knowledge repository."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Report lessons learned and best practices observed and archive them to the knowledge repository in order to support future programs and organizational improvement. Exam content outline domain2/Task35."
+  },
+  {
+    "number": 82,
+    "q": "You are a program manager of a new hospital construction program. You executed the transition and/or close-out of all program and constituent project plans in order to meet program objectives and/or ongoing operational sustainability. What is the next step of these activities?",
+    "opts": [
+      "A.Obtain stakeholder approval for program closure.",
+      "B.Obtain feedback and capture lessons learned.",
+      "C.Meet program objectives and/or ongoing operational sustainability.",
+      "D.Complete the program performance analysis report by comparing final values to planned values."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Conduct the post-review meeting by presenting the program performance report in order to obtain feedback and capture lessons learned. Exam content outline domain2/Task34."
+  },
+  {
+    "number": 83,
+    "q": "You are assigned as a program manager for a program in company B which has been acquired by your company. In company B there are no policies and procedures established for program management. They are doing the program management in a dynamic style, but successfully. What will you do as a program manager?",
+    "opts": [
+      "A.Ask your PMO to establish appropriate policies and procedures for your program and align the program objectives with that company's strategic objectives.",
+      "B.You will share your company's policies and procedures with company B to align with your organization strategic plan",
+      "C.Take the policies of both company policies and tailor them in appropriate form.",
+      "D.Develop the policies and procedures that meet your program requirements."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Program PMO is defining standard program management processes, policies, standards, and procedures that will be followed. Reference is standard for program management pages #20&100."
+  },
+  {
+    "number": 84,
+    "q": "Which document does include the vision, mission, metrics, and program success criteria for the program?",
+    "opts": [
+      "A.Program management plan.",
+      "B.Program charter.",
+      "C.Program business case.",
+      "D.Program benefits register."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: The key elements of the program charter consist of the program scope, assumptions, constraints, high-level risks, high-level benefits, goals and objectives, success factors, timing, key stakeholders, vision, mission, metrics for success, a method for measurement, and a clear definition of success and others. Reference is standard for program management 5th edition, pages #70, 71."
+  },
+  {
+    "number": 85,
+    "q": "Which of the following documents will provide the relationship between the expected benefits and program activities?",
+    "opts": [
+      "A.Program Charter.",
+      "B.Program Scope Statement.",
+      "C.Program Roadmap.",
+      "D.Program Business Case"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The program roadmap reflects the linkage between the business strategy and the program work. Reference is standard for program management 5th edition, pages #72."
+  },
+  {
+    "number": 86,
+    "q": "Ted is assigned as a program manager of a program for the improvement of the IT systems in your organization. One of the main benefits of your program is decreasing the processing time of the customers by 40%. What is the type of this benefit?",
+    "opts": [
+      "A.Tangible, non-cashable",
+      "B.Intangible, quantifiable.",
+      "C.Tangible, cashable.",
+      "D.Intangible, realistic."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Decreasing the processing time of the customers by 40% is tangible because you can detect the difference between the time before and after the improvement. And it is non-cashable because it is not in the form of sales, cost, or money. Reference is standard for program management 5th edition, page#17."
+  },
+  {
+    "number": 87,
+    "q": "The sponsor gave you the idea that adding a new component will increase the program's benefits. What should you focus on?",
+    "opts": [
+      "A.Focus on meeting the critical success factors.",
+      "B.Focus on resources Prioritization.",
+      "C.Focus on the Benefits realization of that component.",
+      "D.Focus on benefits transition to guarantee sustainment once the benefits are transitioned."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Focus on the critical success factors including all the aspects required to avoid any failure."
+  },
+  {
+    "number": 88,
+    "q": "Which of the following document the portfolio team will issue to define the strategic objectives and the benefits of the program?",
+    "opts": [
+      "A.Program Road map.",
+      "B.Program Mandate.",
+      "C.Program Charter.",
+      "D.Program Starter."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The more mature an organization is in terms of program and project management, the more likely it will have a formalized process for program selection such as a portfolio review board or a program steering committee. Either decision-making body may issue a program charter that defines the strategic objectives and benefits a particular program is expected to deliver. Reference is standard for program management 5th edition, page#67."
+  },
+  {
+    "number": 89,
+    "q": "You need to assign a project manager for a project in your program. A member of the program governance board has referred a candidate from his relatives. What will you do?",
+    "opts": [
+      "A.Escalate to the program sponsor.",
+      "B.Escalate to the executive manager.",
+      "C.Reject because it is a conflict of interest.",
+      "D.Escalate to the program governance board."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D. It’s an ethical issue; this is against the Project Management Institute’s Code of Ethics, Professional Conducts, laws, regulations, and organizational and professional policies. So, you have to report unethical practices to the management or escalate the issue to the program governance board because the member is a governance member, so you cannot solve the issue by yourself, you have to escalate the issues that are more than your authority to the program steering committee. Reference is standard for program management 5th edition, pages #5&123."
+  },
+  {
+    "number": 90,
+    "q": "Your company has been merged with another organization B and now your program is pursued in company B. Company B is using tools different from those used in your company. You and your team are comfortable with the tools that you were using. Your team is finding problems in using the new tools. How will you solve this issue?",
+    "opts": [
+      "A.Continue using the tools of your company that you were using before.",
+      "B.Adjust the tools that are being used by company-B",
+      "C.Report the issue to the Steering committee",
+      "D.Ask your Program management office for appropriate standardization of the tools."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Program PMO is defining standard program management processes, policies, standards, and procedures that will be followed. Reference is standard for program management 5th edition, pages #26, 122."
+  },
+  {
+    "number": 91,
+    "q": "You and your team are completing the program performance analysis report by comparing final values to planned values for scope, quality, cost, schedule, and resource data. What is the next step?",
+    "opts": [
+      "A.Execute the transition and/or close-out of all program and constituent project plans.",
+      "B.Ensure stakeholder alignment and program deliverability.",
+      "C.Conduct program closure within the boundaries of the governance framework.",
+      "D.Enable informed program decision-making."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Conduct program closure within the boundaries of the governance framework. Exam content outline domain2/Task32."
+  },
+  {
+    "number": 92,
+    "q": "You are a program manager of a very important program for your organization. The project manager of project A escalates to you a risk that may impact other projects in the program. What should you do first?",
+    "opts": [
+      "A.Document the risk in the program risk register.",
+      "B.Develop a response strategy for the risk.",
+      "C.Perform qualitative risk analysis.",
+      "D.Escalate to the program governance board."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: The first step is capturing the risk in the risk register, the second is qualitative and quantitative risk analysis the last step is developing the risk response plan."
+  },
+  {
+    "number": 93,
+    "q": "You are assigned as a program manager of the ASD program for your organization. You are in the planning sub-phase, developing the financial framework. After the completion of the program's financial framework, you analyzed it and identified the changes that the program needs additional funding. Which of the following documents should you update?",
+    "opts": [
+      "A.Program scope statement.",
+      "B.Program business case.",
+      "C.Financial management plan.",
+      "D.Program charter."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: As the program financial framework is developed and analyzed, changes may be identified that impact the original business case justifying the program. Based on these changes, the business case is revised with the full involvement of the decision-makers. Reference is standard for program management 5th edition, page#187."
+  },
+  {
+    "number": 94,
+    "q": "You are a program manager of a system development program. Now you and your team are working on the delivery phase assessing the program’s progress toward achieving its expected benefits. Which of the following tools can help you?",
+    "opts": [
+      "A.SWOT.",
+      "B.Comparative analysis.",
+      "C.Ishikawa.",
+      "D.Program roadmap."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: The program roadmap is a major part of the program management plan that can be a valuable tool for managing the organization of a program and for assessing a program’s progress toward achieving its expected benefits. Reference is standard for program management 5th edition, page#74."
+  },
+  {
+    "number": 95,
+    "q": "You are a program manager for one of the critical programs in your organization. The program contains 8 projects. One of these projects has been closed, what will you update immediately?",
+    "opts": [
+      "A.Update the program charter.",
+      "B.Update the program business case.",
+      "C.Update the program Management plan.",
+      "D.Update the program issue log."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: The program road map is a major part of the program management plan. The initiation and closure of these components are milestones in the program management plan and schedule. The milestones signal the achievement and delivery of incremental benefits. As the benefits management plan is modified to reflect changes in program pacing, the program management plan is also updated. Reference is the standard for program management, page#90"
+  },
+  {
+    "number": 96,
+    "q": "Effective communications create a bridge between diverse stakeholders who may have different cultural and organizational backgrounds, different levels of expertise, and different perspectives and interests. Within the above context, who is responsible for the program stakeholder communications?",
+    "opts": [
+      "A.Program Sponsor.",
+      "B.Program governance board.",
+      "C.Program manager.",
+      "D.Program team members."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Program managers spend a significant amount of time and effort communicating with the program stakeholders, including the program team, component teams, component managers, customers, and program sponsor. Significant problems may occur if sufficient effort is not committed to communications. The program manager should constantly monitor and foster an environment where stakeholder communication needs are met. Reference is standard for program management pages #184&108."
+  },
+  {
+    "number": 97,
+    "q": "A new sponsor has been assigned to your program. You are the program manager, after meeting with the sponsor you have noticed that the sponsor is focusing on quality and scope. What will you do next?",
+    "opts": [
+      "A.Focus on regular quality audits, inspections, and testing.",
+      "B.Focus on change management and scope statement.",
+      "C.Focus on regular quality audits and risk management.",
+      "D.Focus on validation, inspection, and resource management."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Regular quality audits, inspection, and testing. The quality management plan provides the quality assurance measures (Quality audits) and quality controls (inspections and testing) that are incorporated into the program and the methods of inspection based on the program scope. Reference is standard for program management 5th edition, page#192."
+  },
+  {
+    "number": 98,
+    "q": "TERA is an organization for the construction of infrastructures. TERA has been awarded a new program for airport construction. The sponsor of the program assigned you as a program manager. Now you are in the planning stage developing a document that facilitates the overall planning of the program. What is that document?",
+    "opts": [
+      "A.Program management plan.",
+      "B.Program charter.",
+      "C.Program change management plan.",
+      "D.Detailed program scope statement."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Develop a detailed program scope statement by incorporating the program vision and all internal and external objectives, goals, influences, and variables in order to facilitate overall planning. Exam content outline domain2/task7."
+  },
+  {
+    "number": 99,
+    "q": "You are the manager of a seaport construction program. You have identified 9 projects and you expect to add others as the program proceeds. Now the teams of the projects are completed, but you have been informed that some of the resources will leave your program for other programs. You want to manage the resources level. Within the above context, in which activity are you managing the resources level?",
+    "opts": [
+      "A.Resource management planning",
+      "B.Risk strategy management.",
+      "C.Resources interdependency management.",
+      "D.Resources prioritization"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Resources leveling is a resource optimization technique. During the resources management planning activities, the program manager analyzes the availability of each resource, in terms of both capacity and capability, and determines how these resources will be allocated across components to avoid over- commitment or inadequate support. Reference is the standard for program management page#119. Optimize the program management plan by identifying, reviewing, and leveling resource requirements (for example, human resources, materials, equipment, facilities, and finance) in order to gain efficiencies and maximize productivity/synergies among constituent projects. Exam content outline domain2/task10."
+  },
+  {
+    "number": 100,
+    "q": "The Sponsor of a program has received an issue from the operation manager that the operation department has refused to hand over the program outcomes because they don’t know how to sustain the benefits. The program manager informs the sponsor that the training has been given to the operation and the sustainment is not a responsibility of the program manager. What should the sponsor do?",
+    "opts": [
+      "A.Direct the operation manager to develop the benefits sustainment plan.",
+      "B.Direct the program manager to develop the benefits sustainment plan.",
+      "C.Ask the operation manager to hire a consultant to train them about benefits sustainment.",
+      "D.Do nothing since the training has been given to them."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Developing the program benefits sustainment plan is the responsibility of the program manager. The benefits sustainment plan will ensure the Continues sustainment of the benefits. Reference is standard for program management 5th edition, page#94."
+  }
+];
+
+let examQs = [];
+let currentIdx = 0;
+let userAnswers = {};
+let chosenCount = 175;
+let startTime;
+let timerInterval;
+
+function setCount(n) { chosenCount = n; startExam(); }
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startExam() {
+    examQs = shuffle([...ALL_QUESTIONS]).slice(0, chosenCount);
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('examScreen').style.display = 'flex';
+    startTime = Date.now();
+    timerInterval = setInterval(updateTimer, 1000);
+    renderQuestion();
+}
+
+function getFormattedTime(diffMs) {
+    const totalSecs = Math.floor(diffMs / 1000);
+    const h = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
+    const m = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
+    const s = (totalSecs % 60).toString().padStart(2, '0');
+    return h + ":" + m + ":" + s;
+}
+
+function updateTimer() {
+    const diff = Date.now() - startTime;
+    document.getElementById('timer').textContent = getFormattedTime(diff);
+}
+
+function renderQuestion() {
+    const q = examQs[currentIdx];
+    const isMulti = q.correct.length > 1;
+    document.getElementById('qNumber').textContent = "Question " + (currentIdx + 1) + " of " + examQs.length;
+    document.getElementById('qText').innerHTML = q.q + (isMulti ? "<br><small style='color:var(--p-blue); font-weight:bold;'>(Choose " + q.correct.length + " options)</small>" : "");
+    
+    const container = document.getElementById('options');
+    container.innerHTML = '';
+    
+    const currentSelection = userAnswers[currentIdx] || [];
+
+    q.opts.forEach(opt => {
+        const letter = opt.charAt(0);
+        const text = opt.substring(2);
+        const btn = document.createElement('div');
+        btn.className = 'option-btn';
+        if (currentSelection.includes(letter)) btn.classList.add('selected');
+        
+        btn.innerHTML = '<span class="opt-letter">' + letter + '</span><span>' + text + '</span>';
+        btn.onclick = () => selectOption(letter, isMulti, q.correct.length);
+        container.appendChild(btn);
+    });
+    
+    document.getElementById('btnBack').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+    const hasEnoughChoices = isMulti ? (currentSelection.length === q.correct.length) : (currentSelection.length > 0);
+    document.getElementById('btnNext').style.display = hasEnoughChoices ? 'block' : 'none';
+    document.getElementById('btnNext').textContent = currentIdx === examQs.length - 1 ? 'Finish' : 'Next';
+    window.scrollTo(0,0);
+}
+
+function selectOption(letter, isMulti, maxChoices) {
+    if (!userAnswers[currentIdx]) userAnswers[currentIdx] = [];
+    let selections = userAnswers[currentIdx];
+
+    if (!isMulti) {
+        userAnswers[currentIdx] = [letter];
+    } else {
+        const idx = selections.indexOf(letter);
+        if (idx > -1) {
+            selections.splice(idx, 1);
+        } else {
+            if (selections.length < maxChoices) {
+                selections.push(letter);
+            }
+        }
+    }
+    renderQuestion();
+}
+
+function nextQ() {
+    if (currentIdx < examQs.length - 1) {
+        currentIdx++;
+        renderQuestion();
+    } else {
+        finishExam();
+    }
+}
+
+function prevQ() {
+    if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+    }
+}
+
+function finishExam() {
+    const endTime = Date.now();
+    const timeSpentMs = endTime - startTime;
+    clearInterval(timerInterval);
+    
+    let correct = 0;
+    examQs.forEach((q, idx) => {
+        const userSelection = userAnswers[idx] || [];
+        const correctAnswers = q.correct;
+        const isMatch = userSelection.length === correctAnswers.length && userSelection.every(val => correctAnswers.includes(val));
+        if (isMatch) correct++;
+    });
+    
+    const score = Math.round((correct / examQs.length) * 100);
+    document.getElementById('examScreen').style.display = 'none';
+    document.getElementById('scoreScreen').style.display = 'flex';
+    document.getElementById('finalScore').textContent = score + "%";
+    
+    document.getElementById('scoreMeta').innerHTML = 
+        "Correct: <strong>" + correct + "</strong> / " + examQs.length + "<br>" +
+        "Time Elapsed: <strong>" + getFormattedTime(timeSpentMs) + "</strong><br>" +
+        "Result: <strong style='color:" + (score >= 70 ? "#166534" : "#991b1b") + "'>" + (score >= 70 ? "PASS" : "FAIL") + "</strong>";
+    
+    document.getElementById('scoreScreen').scrollTop = 0;
+}
+
+function showReview() {
+    const container = document.getElementById('reviewContainer');
+    const list = document.getElementById('reviewList');
+    const screen = document.getElementById('scoreScreen');
+    
+    container.style.display = 'block';
+    document.getElementById('btnShowReview').style.display = 'none';
+    document.getElementById('scoreHeading').textContent = 'Review Mode';
+    list.innerHTML = '';
+    
+    examQs.forEach((q, idx) => {
+        const userSelection = userAnswers[idx] || [];
+        const correctAnswers = q.correct;
+        const isMatch = userSelection.length === correctAnswers.length && userSelection.every(val => correctAnswers.includes(val));
+        
+        const card = document.createElement('div');
+        card.className = 'review-q-card';
+        
+        let optsHtml = '';
+        q.opts.forEach(opt => {
+            const letter = opt.charAt(0);
+            let stateClass = '';
+            if (correctAnswers.includes(letter)) stateClass = 'is-correct';
+            else if (userSelection.includes(letter) && !correctAnswers.includes(letter)) stateClass = 'user-wrong';
+            optsHtml += '<div class="review-opt ' + stateClass + '"><strong>' + letter + '</strong> ' + opt.substring(2) + '</div>';
+        });
+        
+        card.innerHTML = '<div class="status-tag ' + (isMatch ? 'status-correct' : 'status-wrong') + '">' + (isMatch ? 'Correct' : 'Incorrect') + '</div>' +
+            '<div style="font-weight: bold; margin-bottom: 15px;">Question ' + (idx + 1) + ': ' + q.q + '</div>' +
+            '<div class="review-opts">' + optsHtml + '</div>' +
+            '<div class="review-exp"><strong>Explanation:</strong> ' + (q.explanation || 'No explanation provided.') + '</div>';
+        list.appendChild(card);
+    });
+    
+    screen.scrollTop = 0;
+}
+
+
+
+
+</script>
+</body>
+</html>

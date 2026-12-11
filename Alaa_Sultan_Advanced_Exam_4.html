@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alaa Sultan Advanced Exam 4 — PgMP Exam Simulator</title>
+    <style>
+:root {
+    --p-blue: #004b8d;
+    --p-bg: #f5f5f5;
+    --p-light: #f0f7ff;
+    --p-selected: #cce0f5;
+    --p-footer: #cccccc;
+}
+body { background: var(--p-bg); color: #333; font-family: Arial, sans-serif; margin:0; padding:0; min-height: 100vh; }
+#startScreen, #scoreScreen { position: fixed; inset: 0; background: white; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#examScreen { display: none; flex-direction: column; min-height: 100vh; background: white; }
+.exam-header { position: sticky; top: 0; background: var(--p-blue); color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+.exam-header h2 { font-size: 0.9rem; margin: 0; text-transform: uppercase; }
+.exam-body { flex: 1; padding: 30px 20px 120px; max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.q-number { font-size: 1rem; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+.q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 30px; font-weight: 500; }
+.option-btn { display: flex; align-items: flex-start; padding: 15px; border: 1px solid transparent; background: white; cursor: pointer; width: 100%; text-align: left; margin-bottom: 2px; }
+.option-btn:hover { background: var(--p-light); }
+.option-btn.selected { background: var(--p-selected) !important; border: 1px solid var(--p-blue); }
+.opt-letter { min-width: 26px; height: 26px; border: 2px solid #555; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-weight: bold; font-size: 0.85rem; flex-shrink: 0; }
+.option-btn.selected .opt-letter { background: var(--p-blue); color: white; border-color: var(--p-blue); }
+.actions { position: fixed; bottom: 0; left: 0; right: 0; background: var(--p-footer); padding: 15px 30px; display: flex; justify-content: space-between; border-top: 1px solid #999; z-index: 500; }
+.btn-p { background: linear-gradient(to bottom, #fff, #e5e5e5); border: 1px solid #888; padding: 10px 25px; font-weight: bold; cursor: pointer; border-radius: 3px; font-size: 0.9rem; min-width: 100px; text-transform: uppercase; }
+.btn-next { color: var(--p-blue); border-color: var(--p-blue); }
+.review-q-card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 25px; text-align: left; width: 100%; box-sizing: border-box; }
+.review-opt { padding: 10px; margin: 5px 0; border-radius: 4px; border: 1px solid #eee; font-size: 0.95rem; display: flex; align-items: flex-start; gap: 10px; }
+.review-opt.is-correct { background: #e8f5e9; border-color: #66bb6a; font-weight: bold; }
+.review-opt.user-wrong { background: #ffebee; border-color: #ef5350; }
+.review-exp { margin-top: 15px; padding: 15px; background: #f8fafc; border-left: 4px solid var(--p-blue); font-size: 0.9rem; line-height: 1.6; color: #334155; }
+.status-tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; }
+.status-correct { background: #e8f5e9; color: #166534; }
+.status-wrong { background: #ffebee; color: #991b1b; }
+.score-big { font-size: 5rem; color: var(--p-blue); font-weight: 800; margin: 20px 0; }
+
+
+.btn-home:hover { background: rgba(255,255,255,0.3); border-color: white; }
+
+
+.music-toggle:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+
+.highlighted { background-color: yellow; }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+    <h1 style="margin-bottom:10px">Alaa Sultan Advanced Exam 4</h1>
+    <p style="color:#666; margin-bottom:30px">Choose assessment volume for Alaa Sultan Advanced Exam 4:</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:30px; width:100%; max-width:400px;">
+        <button class="btn-p" onclick="setCount(10)">10 Questions</button>
+        <button class="btn-p" onclick="setCount(25)">25 Questions</button>
+        <button class="btn-p" onclick="setCount(50)">50 Questions</button>
+        <button class="btn-p" onclick="setCount(175)">Full Exam</button>
+    </div>
+    <button class="btn-p" style="padding:15px 50px; background:var(--p-blue); color:white; border:none;" onclick="startExam()">Launch Exam</button><br><br><a href="index.html" class="btn-p" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid #ccc; color:#666; font-size:0.8rem;">← Return to Archive</a>
+</div>
+
+<div id="examScreen">
+    <div class="exam-header">
+        <h2>Alaa Sultan Advanced Exam 4</h2>
+        <button id="highlightBtn" class="music-toggle" onclick="applyHighlight()">Highlight</button><div id="timer" style="font-weight:bold">00:00:00</div>
+    </div>
+    <div class="exam-body">
+        <div id="qNumber" class="q-number"></div>
+        <div id="qText" class="q-text"></div>
+        <div id="options" class="options"></div>
+    </div>
+    <div class="actions">
+        <button class="btn-p" id="btnBack" onclick="prevQ()">Previous</button>
+        <button class="btn-p btn-next" id="btnNext" onclick="nextQ()">Next</button>
+    </div>
+</div>
+
+<div id="scoreScreen" style="display:none">
+    <h1 id="scoreHeading">Exam Result</h1>
+    <div class="score-big" id="finalScore">0%</div>
+    <div id="scoreMeta" style="margin-bottom:30px; text-align:center; font-size:1.1rem; line-height:1.6;"></div>
+    
+    <div style="display:flex; gap:10px; margin-bottom:40px">
+        <button class="btn-p" id="btnShowReview" onclick="showReview()">Review All</button>
+        <button class="btn-p" onclick="location.reload()">Restart</button>
+    </div>
+
+    <div id="reviewContainer" style="display:none; width:100%; max-width:800px; border-top:1px solid #ddd; padding-top:40px;">
+        <div id="reviewList"></div>
+        <button class="btn-p" style="width:100%; margin-top:20px" onclick="location.reload()">Start New Session</button>
+    </div>
+</div>
+
+<script>
+
+function applyHighlight() {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const selectedText = range.toString();
+        if (selectedText.length > 0) {
+            const span = document.createElement('span');
+            span.className = 'highlighted';
+            range.surroundContents(span);
+        }
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'j') {
+        e.preventDefault();
+        applyHighlight();
+    }
+});
+
+const ALL_QUESTIONS = [
+  {
+    "number": 1,
+    "q": "A program manager takes over a program in the execution phase and realizes there is no benefit to using metrics established during program kickoff a year ago. What should the program manager do to create meaningful metrics that can be used to monitor program health?",
+    "opts": [
+      "A.Establish key performance indicators (KPIs) that baseline and monitor performance to ensure metrics are achieved.",
+      "B.Develop and implement new performance measures and metrics similar to those from previous successful programs.",
+      "C.Meet with program team members to discuss what kinds of measurements would be most informative for the program.",
+      "D.Establish key performance indicators (KPIs) to baseline performance and ensure desired business value is delivered."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Establish key performance indicators (KPIs) to baseline performance and ensure desired business value is delivered.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Establish key performance indicators (KPIs) to baseline performance and ensure desired business value is delivered. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 2,
+    "q": "An external provider gives input on a program component, which leads to many issues and delays. The project manager seeks help from the program manager, because conversations with the provider have not improved the situation. What should the program manager do?",
+    "opts": [
+      "A.Support the project manager in assessing solutions to solve the situation with the provider.",
+      "B.Suggest the project manager ask the legal team to review the contracts with the provider.",
+      "C.Ask the project manager to escalate the situation to the provider's organization.",
+      "D.Ask the project manager to resolve the situation with the provider as this is at the project level."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Support the project manager in assessing solutions to solve the situation with the provider.. Support the project manager in assessing solutions to solve the situation with the provider. is the strongest program-level response because it addresses the issue in an integrated way across components and supports coordinated decision making. It avoids acting only at the project level and keeps attention on program objectives, interdependencies, stakeholder needs, and expected outcomes."
+  },
+  {
+    "number": 3,
+    "q": "A program manager is assigned by the project management office (PMO) to a long-term initiative to transform a financial institution's platform. The company's board of directors will oversee the program directly due to the large investment and new technology involved. What should the program manager do?",
+    "opts": [
+      "A.Define detailed requirements in each project.",
+      "B.Define the roadmap to oversee the program.",
+      "C.Conduct a program risk management assessment.",
+      "D.Conduct a tracking meeting with each project manager."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Define the roadmap to oversee the program.. The scenario requires an integrated program-level view of timing, milestones, dependencies, and delivery. Define the roadmap to oversee the program. is the best choice because it provides the appropriate level of schedule visibility for coordinating multiple components and understanding when key outcomes or benefits will occur. A program manager should use integrated scheduling information rather than manage each component in isolation."
+  },
+  {
+    "number": 4,
+    "q": "A railway construction program started two years ago. The civil construction is close to being finished and the train manufacturing is ongoing. In another program, there is an accident in operations causing disruption. The customer requests additional protection equipment in the new trains that are being delivered. The proposed cost of this change exceeds the authorization levels of the project manager and has been escalated to the program manager. What should the program manager do?",
+    "opts": [
+      "A.Accept the request by following program change management protocols.",
+      "B.Escalate the situation to top management as the new protection equipment is needed according to lessons learned.",
+      "C.Reject the request as the new protection equipment is not part of the scope.",
+      "D.Conduct impact assessments for the request and recommend decisions to obtain approval from management."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Conduct impact assessments for the request and recommend decisions to obtain approval from management.. The proposed change can affect multiple program dimensions, so the first responsibility is to understand its integrated impact before committing to a solution. Conduct impact assessments for the request and recommend decisions to obtain approval from management. is the best response because it follows a controlled program-level change approach and supports an informed approval decision. Program changes should be evaluated for effects on scope, schedule, cost, risks, resources, and benefits before implementation."
+  },
+  {
+    "number": 5,
+    "q": "The program technical lead has uncovered a significant issue that will result in a 3- month schedule delay. The program manager has acknowledged the issue and its impact. Who should the program manager communicate this situation to?",
+    "opts": [
+      "A.Component managers",
+      "B.Program sponsor",
+      "C.Program stakeholders",
+      "D.Team leads"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Program stakeholders. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Program stakeholders addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 6,
+    "q": "A program sponsor needs more information to approve the latest additional projects for the current program. What supporting information should the program manager provide to obtain approval?",
+    "opts": [
+      "A.A project charter for each project with detailed budget needs.",
+      "B.A prioritization list of all projects to show the new project requirements and needs.",
+      "C.A project roadmap and benefits for each project brought to the program.",
+      "D.A proposal for removing nonperforming projects to allow for the new projects."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: A project roadmap and benefits for each project brought to the program.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. A project roadmap and benefits for each project brought to the program. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 7,
+    "q": "Due to technological advances, a program has multiple components, so the steering committee appoints a program manager with many years of experience. Additionally, several partners with good relationships collectively oppose the initiation of high- availability automated components. What should the program manager do to alleviate the obstacle?",
+    "opts": [
+      "A.Facilitate using strong negotiation skills.",
+      "B.Review the program's strategic objectives.",
+      "C.Review the program business case.",
+      "D.Facilitate stakeholder influence/interest matrix."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Facilitate stakeholder influence/interest matrix.. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Facilitate stakeholder influence/interest matrix. addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 8,
+    "q": "A program manager for a large software development program that follows an agile approach identified several program risks and has assigned them to different risk owners. One of the risk owners informs the program manager that a risk has occurred and requests guidance on how to respond. What should the program manager do next to assist the risk owner?",
+    "opts": [
+      "A.Escalate the risk to the program sponsor and ask for additional resources and support.",
+      "B.Delegate the risk response to the project manager of the affected project and monitor the progress.",
+      "C.Ask the risk owner to document the risk occurrence and its impact on the program objectives and benefits.",
+      "D.Review the program risk register and the risk response plan with the risk owner and decide on the best course of action."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Review the program risk register and the risk response plan with the risk owner and decide on the best course of action.. The scenario requires the program manager to manage uncertainty at the program level rather than react informally. Review the program risk register and the risk response plan with the risk owner and decide on the best course of action. is the best response because it uses the established risk-management information and decision process to understand exposure, ownership, response actions, and implications for program objectives and benefits. This keeps the response integrated across components and ensures that action is proportional to the program-level impact."
+  },
+  {
+    "number": 9,
+    "q": "A program manager is leading a program to upgrade an IT system. During a weekly program status review meeting, the program manager noticed that one of the projects is behind schedule. The project manager explains that the reason for the delay is due to technical issues. The project manager reported that the operations team for the existing legacy system are not providing enough support or clarifications. What should the program manager do?",
+    "opts": [
+      "A.Escalate the issue to the program sponsor so they can be aware of the operations team progress of the project.",
+      "B.Raise the issue directly with the operations lead and ask them to handle the situation as delay in the project will affect the program in general.",
+      "C.Inform the project team that technical issues are to be handled by them and the project manager's job is to support project related issues.",
+      "D.Discuss with the project manager to find ways to establish effective collaboration, especially to cover the migration phase. ‘Your Answer:"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Discuss with the project manager to find ways to establish effective collaboration, especially to cover the migration phase. ‘Your Answer:. The scenario requires an integrated program-level view of timing, milestones, dependencies, and delivery. Discuss with the project manager to find ways to establish effective collaboration, especially to cover the migration phase. ‘Your Answer: is the best choice because it provides the appropriate level of schedule visibility for coordinating multiple components and understanding when key outcomes or benefits will occur. A program manager should use integrated scheduling information rather than manage each component in isolation."
+  },
+  {
+    "number": 10,
+    "q": "The senior leaders of a financial organization discuss the skill requirements for a program manager they plan to hire. Given the criticality and high visibility of the program, one executive emphasizes the need to hire a program manager with strong leadership skills. What leadership skills should the program manager have?",
+    "opts": [
+      "A.Negotiation, problem-solving, critical thinking, agility, team player, and interpersonal skills",
+      "B.Negotiation, communication, problem-solving, critical thinking, and interpersonal skills",
+      "C.Communication, Technical knowledge, critical thinking, resilience, agility, and team player skills",
+      "D.Communication, problem-solving, Technical knowledge, critical thinking, and interpersonal skills"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Negotiation, communication, problem-solving, critical thinking, and interpersonal skills. The situation depends on enabling people and coordinating capabilities across component work. Negotiation, communication, problem-solving, critical thinking, and interpersonal skills is best because it supports collaboration, appropriate allocation, and program-level leadership rather than treating the issue as a narrow project or administrative problem. The program manager's role is to enable effective performance across teams while balancing program priorities and dependencies."
+  },
+  {
+    "number": 11,
+    "q": "A program manager at a medical device manufacturing company has been working on multiple programs. They realize that the same quality problems are occurring across different projects and programs. What should the program manager do?",
+    "opts": [
+      "A.Ask the program management office to increase the funding for program quality assurance processes.",
+      "B.Ask the program management office to perform root cause analysis for the programs that have quality issues.",
+      "C.Ask the program management office for training funding in the areas in which the quality problems are recurring.",
+      "D.Ask the program management office to establish ; an organizational repository of quality gaps in the lessons learned."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Ask the program management office to establish ; an organizational repository of quality gaps in the lessons learned.. Recurring quality problems across projects and programs indicate a systemic issue that should be captured and addressed organizationally. Ask the program management office to establish ; an organizational repository of quality gaps in the lessons learned. is the best choice because it promotes organizational learning and prevents the same gaps from being repeated across future work. The program manager should seek repeatable improvement rather than treat each occurrence as an isolated defect."
+  },
+  {
+    "number": 12,
+    "q": "An organization has a program to implement an e- commerce system across different countries. Each country implementation constitutes a separate project under the program. One of the countries is considering imposing taxes on e-commerce transactions. What should the program manager do?",
+    "opts": [
+      "A.Review the tax implications and update the change management plan accordingly.",
+      "B.Evaluate the impact of the tax increase and register changes in the benefits realization plan.",
+      "C.Meet with the governance board and update the tax implications in the program roadmap.",
+      "D.Perform a risk analysis of the tax increase and communicate the results to the governance board."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Perform a risk analysis of the tax increase and communicate the results to the governance board.. The scenario requires the program manager to manage uncertainty at the program level rather than react informally. Perform a risk analysis of the tax increase and communicate the results to the governance board. is the best response because it uses the established risk-management information and decision process to understand exposure, ownership, response actions, and implications for program objectives and benefits. This keeps the response integrated across components and ensures that action is proportional to the program-level impact."
+  },
+  {
+    "number": 13,
+    "q": "The operations division of the organization appoints a program manager to help reduce costs and improve customer satisfaction. What should the program manager do?",
+    "opts": [
+      "A.Inform customers about the team's efforts to reduce costs.",
+      "B.Implement best practices, processes, and procedures appropriate to the industry.",
+      "C.Analyze the current vendor list and request they reduce costs.",
+      "D.Obtain customer acceptance and ensure stakeholder engagement to implement change."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Obtain customer acceptance and ensure stakeholder engagement to implement change.. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Obtain customer acceptance and ensure stakeholder engagement to implement change. addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 14,
+    "q": "A project manager for the most significant component in a program escalated a risk to the program manager in the delivery phase. After registering and analyzing the risk, it was learned this risk will have a very negative impact on overall program alignment with the organization’s strategy and is a threat to successful delivery. The program manager cannot mitigate, transfer, or avoid it. What should the program manager do?",
+    "opts": [
+      "A.Escalate the risk to the program sponsor.",
+      "B.Adopt the Acceptance strategy.",
+      "C.Escalate the risk to upper management.",
+      "D.Adopt the risk management strategy."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Escalate the risk to the program sponsor.. The scenario requires the program manager to manage uncertainty at the program level rather than react informally. Escalate the risk to the program sponsor. is the best response because it uses the established risk-management information and decision process to understand exposure, ownership, response actions, and implications for program objectives and benefits. This keeps the response integrated across components and ensures that action is proportional to the program-level impact."
+  },
+  {
+    "number": 15,
+    "q": "The component project managers are using various ways to work with their teams and track their work, all in different systems. The teams are delivering as expected, but tracking overall program progress is consuming a lot of time every week. By the time reports are ready for distribution, the data is already outdated. What should the program manager do?",
+    "opts": [
+      "A.Collect requirements and use a single tool for all teams, then standardize through the component projects.",
+      "B.Give stakeholders access to the reporting system of individual component project tools.",
+      "C.Analyze reporting requirements and request budget for a tool that can combine reports.",
+      "D.Allow component project teams to utilize their current tools but request a weekly meeting to synchronize."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Analyze reporting requirements and request budget for a tool that can combine reports.. The program manager needs reliable, timely, and consistent information at the program level. Analyze reporting requirements and request budget for a tool that can combine reports. best addresses the information-management need by improving how program status is consolidated, maintained, or communicated to stakeholders. This reduces delays and conflicting information and supports better decisions across components."
+  },
+  {
+    "number": 16,
+    "q": "In a program-oriented organization with an integrated governance structure, the program manager is expected to provide project oversight and aid with the handling of risks. Which three processes should the program manager put into place to enable performance in this area? (Choose three.) Program controls",
+    "opts": [
+      "A.An escalation process",
+      "B.Project reporting process",
+      "C.Governance framework",
+      "D.Management structure"
+    ],
+    "correct": [
+      "A",
+      "B",
+      "C"
+    ],
+    "explanation": "The correct answer is A, B, C: Program controls; An escalation process; Project reporting process. Program controls, an escalation process, and a project reporting process are the three operational mechanisms that enable the program manager to oversee component performance and handle risks consistently. Controls establish how performance is monitored, reporting provides timely visibility into component status, and escalation defines how issues and risks move to the appropriate decision level. Together they provide the practical oversight needed within an already established governance structure."
+  },
+  {
+    "number": 17,
+    "q": "A new program manager has been assigned to take over the management of a complex program. The program has multiple interdependencies and concurrent components, tasks, and activities that are being assigned to resources in multiple locations. Which document should the program manager review to understand the upcoming milestones, resource dependencies, and deliverables?",
+    "opts": [
+      "A.Program master schedule",
+      "B.Program management plan",
+      "C.Program roadmap",
+      "D.Component management plan"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Program master schedule. The scenario requires an integrated program-level view of timing, milestones, dependencies, and delivery. Program master schedule is the best choice because it provides the appropriate level of schedule visibility for coordinating multiple components and understanding when key outcomes or benefits will occur. A program manager should use integrated scheduling information rather than manage each component in isolation."
+  },
+  {
+    "number": 18,
+    "q": "An executive is reviewing the marketing strategy. The executive believes there is an opportunity for a new product offering, and asked to launch a new program. What should the program manager do?",
+    "opts": [
+      "A.Create the program charter.",
+      "B.Establish the program definition.",
+      "C.Develop the program business case.",
+      "D.Update the program benefits register."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Develop the program business case.. The scenario requires the program manager to manage uncertainty at the program level rather than react informally. Develop the program business case. is the best response because it uses the established risk-management information and decision process to understand exposure, ownership, response actions, and implications for program objectives and benefits. This keeps the response integrated across components and ensures that action is proportional to the program-level impact."
+  },
+  {
+    "number": 19,
+    "q": "A program governance board mandates that phase gate reviews must be held so each component project can be reviewed and individually authorized to proceed to the next phase. The first thing the program manager does is track and report the actual benefits realized. What should the program manager do next?",
+    "opts": [
+      "A.Identify factors influencing the delivery of benefits at this stage.",
+      "B.Update the risk register with the identified relevant new risks.",
+      "C.Gather additional stakeholders' requirements relevant to this stage.",
+      "D.Demonstrate that other stage gate requirements have been met."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Identify factors influencing the delivery of benefits at this stage.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Identify factors influencing the delivery of benefits at this stage. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 20,
+    "q": "A program sponsor asks a program manager to explain the planned activities, timeframes, and criteria for achieving program value. What should the program manager do to satisfy this request?",
+    "opts": [
+      "A.Meet with component project managers and update the program roadmap.",
+      "B.Ask the program scheduler to update the integrated schedule.",
+      "C.Develop a program management plan and provide it to the program sponsor.",
+      "D.Provide the benefits realization management plan to the program sponsor."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Provide the benefits realization management plan to the program sponsor.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Provide the benefits realization management plan to the program sponsor. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 21,
+    "q": "A program manager of a complex infrastructure program involving multiple projects and contractors has defined the program benefits and mapped them to the strategic objectives of the organization. The program manager has also assigned a benefit owner for each benefit. What should the program manager do next to capture and validate the program benefits delivery?",
+    "opts": [
+      "A.Conduct a risk analysis and identify the potential threats and opportunities that may affect the program benefits.",
+      "B.Perform a stakeholder analysis and identify their expectations, interests, and influence on the program benefits.",
+      "C.Develop a program benefits register and document the benefit descriptions, measures, targets, and owners.",
+      "D.Establish a program benefits management office (PBMO) and assign roles and responsibilities for benefits management."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Develop a program benefits register and document the benefit descriptions, measures, targets, and owners.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Develop a program benefits register and document the benefit descriptions, measures, targets, and owners. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 22,
+    "q": "A program sponsor receives a complaint from a high-profile user of a deployed software product and reports it to the program manager. What should the program manager do?",
+    "opts": [
+      "A.Schedule a meeting with the software developers and ask them to fix the bug.",
+      "B.Forward the complaint to the service desk and inform the program sponsor.",
+      "C.Direct the software developer to contact the user to address the complaint.",
+      "D.Contact the user and let the program sponsor know when the situation is resolved."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Forward the complaint to the service desk and inform the program sponsor.. Forward the complaint to the service desk and inform the program sponsor. is the strongest program-level response because it addresses the issue in an integrated way across components and supports coordinated decision making. It avoids acting only at the project level and keeps attention on program objectives, interdependencies, stakeholder needs, and expected outcomes."
+  },
+  {
+    "number": 23,
+    "q": "A program manager for a large infrastructure program in the delivery phase is reviewing component projects with their respective project managers. The project manager for the cloud integration project notifies the program manager that changes in the organization's security review process will add scope to the project. The additional scope will delay delivery of the cloud integration project and may also impact the other three projects. How could the program manager ensure a successful program?",
+    "opts": [
+      "A.Review the project schedule to provide an update when there are significant changes to the scope, time, or cost.",
+      "B.Continually oversee the component projects through the delivery phase and notify the steering committee when changes occur.",
+      "C.Keep track of the scope changes in the change control log and ask the steering committee for approvals.",
+      "D.Continually oversee the component projects through the delivery phase and replan or realign to accommodate changes."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Continually oversee the component projects through the delivery phase and replan or realign to accommodate changes.. Continually oversee the component projects through the delivery phase and replan or realign to accommodate changes. is the strongest program-level response because it addresses the issue in an integrated way across components and supports coordinated decision making. It avoids acting only at the project level and keeps attention on program objectives, interdependencies, stakeholder needs, and expected outcomes."
+  },
+  {
+    "number": 24,
+    "q": "A program sponsor and key stakeholders are evaluating the requirements for a new program manager they are planning to hire. The program sponsor explains that they need to select a program manager who will be able to bridge the gap between the current state of the organization and the desired future state. What knowledge and skills should the program manager possess to assist in obtaining this position?",
+    "opts": [
+      "A.Organizational environment factors",
+      "B.Organizational change management",
+      "C.Business case and program charter",
+      "D.Program benefits management plan"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Organizational change management. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Organizational change management addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 25,
+    "q": "A company's strategic plan includes five major goals that are weighted: Goal 1 = 0.2 Goal 2 = 0.1 Goal 3 = 0.3 Goal 4 = 0.4 Goal 5 = 0.1 Goal 1 — reduce operational costs Goal 2 — delivery of the highest quality Goal 3 — speed up innovation Goal 4 — shorten development and research schedule Goal 5 — prompt economic sustainability During a committee meeting, the program manager needs to review the program and recommend one. Program A is partially supported by goal 1, fully supports goals 2 through 4, and does not support goal 5. Program B fully supports goals 1, 3, 4, and 5 and does not support goal 2. Program C fully supports goals 1 and 2, partially supports goals 3 and 4, and does not support goal 5. Program D partially supports goals 1, 2, and 5 and fully supports goals 3 and 4. Based on the information provided, which program should the program manager recommend?",
+    "opts": [
+      "A.Program B",
+      "B.Program D",
+      "C.Program A",
+      "D.Program C"
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Program B provides the strongest overall alignment with the weighted strategic goals. It fully supports Goals 1, 3, 4, and 5, including the two highest- weighted goals (Goal 4 at 0.4 and Goal 3 at 0.3), and it misses only Goal 2, which carries the lowest weight of 0.1. The decision should therefore favor Program B because it maximizes contribution to the organization's prioritized strategic objectives."
+  },
+  {
+    "number": 26,
+    "q": "When working on shared goals, program team members from different departments need to work on areas where they need to strengthen their expertise. What should the program manager do to help strengthen team members' expertise?",
+    "opts": [
+      "A.Train team members to improve their expertise in various domains and ensure they are technically challenged.",
+      "B.Empower team members to meet for a group coaching process to summarize facts and data.",
+      "C.Advise the team members to focus on the program domain and perform program risk management.",
+      "D.Explain to the team members that this is a primary benefit to improve the program communications management plan."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Train team members to improve their expertise in various domains and ensure they are technically challenged.. The situation depends on enabling people and coordinating capabilities across component work. Train team members to improve their expertise in various domains and ensure they are technically challenged. is best because it supports collaboration, appropriate allocation, and program-level leadership rather than treating the issue as a narrow project or administrative problem. The program manager's role is to enable effective performance across teams while balancing program priorities and dependencies."
+  },
+  {
+    "number": 27,
+    "q": "A program is in the execution stage and is progressing as planned. Projects and components are being delivered according to the project management plans with some scheduling delays. What should the program manager do to align outcomes?",
+    "opts": [
+      "A.Conduct an audit to identify any gaps that need to be resolved.",
+      "B.Arrange a team meeting to brainstorm and establish a plan.",
+      "C.Review program benefits to determine alignment with program goals.",
+      "D.Perform a review of team performance to confirm it is aligned with the strategy."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Review program benefits to determine alignment with program goals.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Review program benefits to determine alignment with program goals. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 28,
+    "q": "An organization is restructuring to accelerate a new service that will establish the company as a market competitor. With the organizational transition, a business leader has cancelled a program to realign resources to the new service. What should the program manager do?",
+    "opts": [
+      "A.Close the program and recognize the business benefits realized.",
+      "B.Operationalize the completed projects and cancel the program.",
+      "C.Terminate the remaining component projects and cancel the program.",
+      "D.Conduct formal program closure activities and capture lessons learned."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Conduct formal program closure activities and capture lessons learned.. The situation depends on enabling people and coordinating capabilities across component work. Conduct formal program closure activities and capture lessons learned. is best because it supports collaboration, appropriate allocation, and program-level leadership rather than treating the issue as a narrow project or administrative problem. The program manager's role is to enable effective performance across teams while balancing program priorities and dependencies."
+  },
+  {
+    "number": 29,
+    "q": "A program manager has finished the delivery and handoff of a program benefit. Feedback from the company's sales team is that the benefit is not meeting strategic expectations. What action should the program manager take?",
+    "opts": [
+      "A.Review the program roadmap for delayed dependencies related to the benefit.",
+      "B.Review the program scope to ensure the delivered benefit matches the planned benefit.",
+      "C.Review the lessons learned for any issues during the execution and delivery of the benefit.",
+      "D.Review what-if and causal analysis to determine the actions needed to align the benefit."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Review what-if and causal analysis to determine the actions needed to align the benefit.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Review what-if and causal analysis to determine the actions needed to align the benefit. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 30,
+    "q": "An e-commerce enterprise is initiating a nationwide platform program. During the benefits delivery phase of the program, some components managers encounter issues that have violated some cities’ agricultural procurement policies. The component managers think these issues are beyond their authority. What should the program manager do?",
+    "opts": [
+      "A.Arrange high-level meetings with these cities’ governmental supervisors to discuss these issues.",
+      "B.Persuade the component managers to deal with the issues as these are within their responsibilities.",
+      "C.Evaluate these issues in terms of defined program risk thresholds to determine appropriate solutions.",
+      "D.Report these issues to the program sponsor to schedule meetings with the city’s regulatory agency."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Evaluate these issues in terms of defined program risk thresholds to determine appropriate solutions.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Evaluate these issues in terms of defined program risk thresholds to determine appropriate solutions. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 31,
+    "q": "Company A is building a global monitoring network in 40 countries. The program completes the planning phase and a review is conducted to ensure strategic alignment with the intended program and company goals. One of the issues identified to improve program progress is the lack of incorporation of both software and configuration management tools. What does the program manager need to address?",
+    "opts": [
+      "A.Program performance monitoring and controlling",
+      "B.Program delivery management",
+      "C.Program management information system",
+      "D.Program roadmap"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Program management information system. The program manager needs reliable, timely, and consistent information at the program level. Program management information system best addresses the information- management need by improving how program status is consolidated, maintained, or communicated to stakeholders. This reduces delays and conflicting information and supports better decisions across components."
+  },
+  {
+    "number": 32,
+    "q": "A program has multiple components that are critical to its success and influenced by different stakeholder groups. To achieve effective stakeholder engagement, the program manager should disseminate component-related information to key stakeholders. What should the program manager do?",
+    "opts": [
+      "A.Establish the program communication management plan to develop and foster relationships with stakeholders.",
+      "B.Establish the program stakeholder engagement plan to facilitate program success.",
+      "C.Establish the program benefits management plan that meets stakeholder requirements.",
+      "D.Establish the program governance plan to ensure the stakeholders with high influence are included."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Establish the program communication management plan to develop and foster relationships with stakeholders.. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Establish the program communication management plan to develop and foster relationships with stakeholders. addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 33,
+    "q": "The defect rate of the program deliverables is increasing but there is no baseline in place to determine if the situation requires programmatic corrective action or if the rate is normal. The sponsor is concerned this situation will cause unbudgeted cost escalation and diminished shareholder value. What should be program manager do?",
+    "opts": [
+      "A.Update program management plans by incorporating the corrective actions.",
+      "B.Meet with the project teams to determine the cost of the corrective actions.",
+      "C.Conduct internal and external benchmarking to : determine program resource efficiency.",
+      "D.Implement a quality review of the program to help ensure key monitoring processes."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Conduct internal and external benchmarking to : determine program resource efficiency.. The situation depends on enabling people and coordinating capabilities across component work. Conduct internal and external benchmarking to : determine program resource efficiency. is best because it supports collaboration, appropriate allocation, and program-level leadership rather than treating the issue as a narrow project or administrative problem. The program manager's role is to enable effective performance across teams while balancing program priorities and dependencies."
+  },
+  {
+    "number": 34,
+    "q": "A program is in the execution phase and appears to be on schedule, but invoices have exceeded the monthly budget. The program sponsor requested additional indicators as part of the monthly program status reporting cycle to enhance the ability to monitor program health. Which of the key performance indicators (KPIs) should the program manager provide to the program sponsor to address the concern?",
+    "opts": [
+      "A.Cost and revenue per unit delivered",
+      "B.Production volume and defect rate",
+      "C.Return on investment (ROI) and net present value (NPV)",
+      "D.Schedule performance index (SPI) and cost . performance index (CPI)"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Schedule performance index (SPI) and cost . performance index (CPI). The scenario requires an integrated program-level view of timing, milestones, dependencies, and delivery. Schedule performance index (SPI) and cost . performance index (CPI) is the best choice because it provides the appropriate level of schedule visibility for coordinating multiple components and understanding when key outcomes or benefits will occur. A program manager should use integrated scheduling information rather than manage each component in isolation."
+  },
+  {
+    "number": 35,
+    "q": "A program sponsor has just hired a program manager for a critical program for an organization. The sponsor mentions that this is a high-risk program because it requires cooperation from multiple business units and vendors. The program manager needs to pay attention to managing risks for the program. What should the program manager do?",
+    "opts": [
+      "A.Create the risk management plan in the program definition phase and baseline and review it in the program delivery phase.",
+      "B.Create the risk management plan early in the program definition phase and review it throughout the life cycle of the program.",
+      "C.Create the risk management plan in the planning stage phase and review it throughout the life cycle of the program.",
+      "D.Create the risk register early in the program definition phase and use it to create the program risk management plan later."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Create the risk management plan early in the program definition phase and review it throughout the life cycle of the program.. The scenario requires the program manager to manage uncertainty at the program level rather than react informally. Create the risk management plan early in the program definition phase and review it throughout the life cycle of the program. is the best response because it uses the established risk-management information and decision process to understand exposure, ownership, response actions, and implications for program objectives and benefits. This keeps the response integrated across components and ensures that action is proportional to the program-level impact."
+  },
+  {
+    "number": 36,
+    "q": "A program manager needs to add several component projects to realize the intended benefits of a program. The program manager realizes the organization may not have sufficient resources to address all the component projects. What should the program manager present to the governance board?",
+    "opts": [
+      "A.Assign available resources to as many components as possible to realize program benefits.",
+      "B.Optimize resource assignments to maximize program benefits with existing resources.",
+      "C.Realign the program's schedule to enable the delivery of intended benefits with limited resources.",
+      "D.Obtain permission to engage external contracted resources to realize program benefits."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Optimize resource assignments to maximize program benefits with existing resources.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Optimize resource assignments to maximize program benefits with existing resources. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 37,
+    "q": "A company is exploring ways to save money in the coming quarter and may cancel a program. The program sponsor asks the program manager to update the benefits realization plan so senior leadership can see the future program value. What should the program manager show as an output of this effort?",
+    "opts": [
+      "A.Governance and adequate resources are essential benefits.",
+      "B.Commencement of work is driven by benefits identification.",
+      "C.Planned benefits are identified in authorizing documents.",
+      "D.Net benefits justify the allocation of company resources."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Net benefits justify the allocation of company resources.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Net benefits justify the allocation of company resources. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 38,
+    "q": "A program manager is assigned a major scope increase to deliver a novel product on a high-risk schedule. The product must deliver within six months due to external competitive pressures and the need to realize revenue sooner. The component project managers are all asking for additional personnel to deliver on time. What should the program manager do?",
+    "opts": [
+      "A.Authorize overtime for the existing workforce on the projects' critical path.",
+      "B.Reduce work on noncritical path activities to free resources to work the critical path.",
+      "C.Engage with procurement to hire expert contractors from an approved supplier.",
+      "D.Contact human resources to determine if there are underutilized employees available."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Reduce work on noncritical path activities to free resources to work the critical path.. The scenario requires an integrated program-level view of timing, milestones, dependencies, and delivery. Reduce work on noncritical path activities to free resources to work the critical path. is the best choice because it provides the appropriate level of schedule visibility for coordinating multiple components and understanding when key outcomes or benefits will occur. A program manager should use integrated scheduling information rather than manage each component in isolation."
+  },
+  {
+    "number": 39,
+    "q": "A program team is responsible for a 5-year facial recognition technology program throughout local hospitals. During the program delivery phase, the program steering committee asks to extend the frequency of the decision- point reviews. What should the program manager do?",
+    "opts": [
+      "A.Conduct an unplanned audit on the performance of the decision-points.",
+      "B.Follow a defined checklist to verify the outcomes of the intermediate benefits.",
+      "C.Influence the program steering committee to keep the decision-point process.",
+      "D.Understand the reason behind this request and review governance process."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Understand the reason behind this request and review governance process.. Governance provides the decision framework that keeps the program aligned with organizational strategy and defines what can be approved, rejected, escalated, or redirected. Understand the reason behind this request and review governance process. best reflects that governance role because it focuses on oversight and decision authority at the program level rather than day-to-day project execution. The program manager should use governance mechanisms to maintain strategic alignment and ensure decisions are made by the appropriate authority."
+  },
+  {
+    "number": 40,
+    "q": "A program manager is managing a program with three components. One of the component managers and a key subcontractor are unable to collaborate well together. The component manager has attempted to work with the subcontractor but, after many attempts of conflict resolution, they inform the program manager they can no longer work together. How should the program manager resolve this issue?",
+    "opts": [
+      "A.Meet with the component manager and subcontractor to resolve the issue.",
+      "B.Escalate to the program sponsor for resolution.",
+      "C.Meet with all component managers and the subcontractor to resolve the issue.",
+      "D.Escalate to the program governance committee."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Meet with the component manager and subcontractor to resolve the issue.. Meet with the component manager and subcontractor to resolve the issue. is the strongest program-level response because it addresses the issue in an integrated way across components and supports coordinated decision making. It avoids acting only at the project level and keeps attention on program objectives, interdependencies, stakeholder needs, and expected outcomes."
+  },
+  {
+    "number": 41,
+    "q": "A program sponsor has been using resources from an existing program to develop the business case for a new program. As a consequence, the existing program is short of resources and contractors are hired to enable project closure. This results in a significant financial overrun and a delay of several months. What should the program manager do?",
+    "opts": [
+      "A.Release all resources even though the closure report is not formally signed.",
+      "B.Work with the program sponsor and human resources to find a compromise.",
+      "C.Request additional budget from the functional managers for the work requested.",
+      "D.Continue to work on the program as instructed by the program sponsor."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Work with the program sponsor and human resources to find a compromise.. The situation depends on enabling people and coordinating capabilities across component work. Work with the program sponsor and human resources to find a compromise. is best because it supports collaboration, appropriate allocation, and program-level leadership rather than treating the issue as a narrow project or administrative problem. The program manager's role is to enable effective performance across teams while balancing program priorities and dependencies."
+  },
+  {
+    "number": 42,
+    "q": "A program manager is leading a large chip program involving a large number of Internet Protocol (IP) providers. Due to integrated resources in the chip industry, the program manager needs to consider monitoring program progress and assessing program status and conformance with whole organizational controls. Which document will help the program manager accomplish this?",
+    "opts": [
+      "A.Program roadmap",
+      "B.Program governance plan",
+      "C.Program quality management plan",
+      "D.Program performance reports"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Program governance plan. Governance provides the decision framework that keeps the program aligned with organizational strategy and defines what can be approved, rejected, escalated, or redirected. Program governance plan best reflects that governance role because it focuses on oversight and decision authority at the program level rather than day-to-day project execution. The program manager should use governance mechanisms to maintain strategic alignment and ensure decisions are made by the appropriate authority."
+  },
+  {
+    "number": 43,
+    "q": "A newly appointed program manager by the program charter has identified the stakeholders’ importance and influence and there are two components managers on the program. Component manager A disputes the stakeholder has pivotal importance in their component but component manager B argues the stakeholder should only be informed in their component. What should the program manager do to address this conflict?",
+    "opts": [
+      "A.Meet with the program team to commit to achieving the program objectives.",
+      "B.Talk with component managers A and B to clarify the importance of team unity.",
+      "C.Share the program stakeholder influence/interest matrix with the program team.",
+      "D.Notify component manager B of the stakeholder's importance to the program."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Share the program stakeholder influence/interest matrix with the program team.. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Share the program stakeholder influence/interest matrix with the program team. addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 44,
+    "q": "A component shipment was delayed due to a global supply chain issue. This resulted in stretching the schedule of one component in a program, yet the program manager was still confident in delivering the program far ahead of schedule at no extra cost. Despite this, the customer wants to apply a delay penalty on the delayed component, because the contract is unclear about considering global issues as a force majeure. After alignment with internal key stakeholders, what should the program manager do next?",
+    "opts": [
+      "A.Update the program roadmap and request utilization of the contingency reserve for the penalty.",
+      "B.Update the program business case and request utilization of the management reserve for the penalty.",
+      "C.Work with the legal team to manifest an interpretation of the clauses that can support filing a case in court.",
+      "D.Negotiate with the customer to avoid the penalty in return for crashing the full program schedule. ‘Your Answer:"
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Work with the legal team to manifest an interpretation of the clauses that can support filing a case in court.. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Work with the legal team to manifest an interpretation of the clauses that can support filing a case in court. addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 45,
+    "q": "A telecommunications company is defining an information security program with five projects involved and aligned with the company’s strategic goals. The company's board of directors had a meeting with a project management office (PMO) representative and assigned the program manager. What should the program manager do to start the program?",
+    "opts": [
+      "A.Create the governance plan for the program.",
+      "B.Conduct activities to define the business case.",
+      "C.Allocate resources to the projects so they can begin.",
+      "D.Get approval for the program charter."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Get approval for the program charter.. The program manager needs reliable, timely, and consistent information at the program level. Get approval for the program charter. best addresses the information-management need by improving how program status is consolidated, maintained, or communicated to stakeholders. This reduces delays and conflicting information and supports better decisions across components."
+  },
+  {
+    "number": 46,
+    "q": "A program manager is providing a fifteen-minute high-level program update during a monthly organizational town hall meeting. While speaking to the bullet points, many attendees raise their hands to request additional information about the overall program. What should the program manager do?",
+    "opts": [
+      "A.Setup an open meeting to provide an in-depth update",
+      "B.Establish multiple forms of program communications",
+      "C.Take the additional time to address the questions raised",
+      "D.Request inclusion on the monthly town hall agenda"
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Establish multiple forms of program communications. The program manager needs reliable, timely, and consistent information at the program level. Establish multiple forms of program communications best addresses the information-management need by improving how program status is consolidated, maintained, or communicated to stakeholders. This reduces delays and conflicting information and supports better decisions across components."
+  },
+  {
+    "number": 47,
+    "q": "A program with objectives that impact a large segment of the population receives some objections from organizations representing the public's interest. What should the program manager do first?",
+    "opts": [
+      "A.Discuss the issues with the governance board to determine next steps.",
+      "B.Review the stakeholder register to determine the ability of the affected stakeholder groups to affect program outcomes.",
+      "C.Rework the stakeholder engagement plan to foster better relationships with the affected stakeholder groups.",
+      "D.Assess the risk of sustained negative media coverage."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Review the stakeholder register to determine the ability of the affected stakeholder groups to affect program outcomes.. The issue is primarily one of stakeholder understanding, influence, acceptance, or commitment. Review the stakeholder register to determine the ability of the affected stakeholder groups to affect program outcomes. addresses the stakeholder relationship at the correct level by improving engagement and using information about stakeholder position or needs before escalating or imposing a solution. Effective program management depends on actively shaping stakeholder support because resistance or lack of commitment can directly affect component delivery and benefit realization."
+  },
+  {
+    "number": 48,
+    "q": "External resources are required for a program. The program manager receives bids from multiple vendors and presents the top vendor to the program governance board. One program governance board member asks the program manager to select a vendor dismissed early in the selection process because they were not on the approved vendor list. The program manager learns that this program governance board member has a personal connection to this vendor. What should the program manager do?",
+    "opts": [
+      "A.Add the vendor to the approved list.",
+      "B.Report an ethics violation.",
+      "C.Initiate a new vendor selection bid process.",
+      "D.Record within lessons learned."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Report an ethics violation.. Governance provides the decision framework that keeps the program aligned with organizational strategy and defines what can be approved, rejected, escalated, or redirected. Report an ethics violation. best reflects that governance role because it focuses on oversight and decision authority at the program level rather than day-to-day project execution. The program manager should use governance mechanisms to maintain strategic alignment and ensure decisions are made by the appropriate authority."
+  },
+  {
+    "number": 49,
+    "q": "An organization is transforming an obsolete program and hopes to restore the program to profitability. In the program formulation subphase of the program life cycle, the program manager needs to provide the program's success criteria between the achieved and the planned outcomes. Which document should the program manager adopt?",
+    "opts": [
+      "A.Program charter",
+      "B.Program roadmap",
+      "C.Program strategic plan",
+      "D.Program business case"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Program business case. The decision must be based on continued alignment with organizational objectives and the value the program is expected to create. Program business case is best because it provides the strategic basis for deciding whether the program or its components should proceed and how they contribute to the desired outcomes. Program-level decisions should remain traceable to strategy rather than be driven only by local project considerations."
+  },
+  {
+    "number": 50,
+    "q": "A customer presents two new requirements for a program to a program manager. Initial assessments indicate the two new projects will be required to deliver the program scope. What should the program manager do?",
+    "opts": [
+      "A.Complete the program scope currently under contract and then begin work on the new scope.",
+      "B.Ask the program sponsor for resources to deliver the required capabilities to the customer.",
+      "C.Assess the new requirements and present a cost and schedule proposal to the customer.",
+      "D.Ask the program sponsor to discuss these new requirements with the customer."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Assess the new requirements and present a cost and schedule proposal to the customer.. The scenario requires an integrated program-level view of timing, milestones, dependencies, and delivery. Assess the new requirements and present a cost and schedule proposal to the customer. is the best choice because it provides the appropriate level of schedule visibility for coordinating multiple components and understanding when key outcomes or benefits will occur. A program manager should use integrated scheduling information rather than manage each component in isolation."
+  },
+  {
+    "number": 51,
+    "q": "A program manager has taken over a major program that has just started. Upon reviewing the program documents, the program manager realizes there is a major risk that could derail the program. The risk will not allow the program team to provide the anticipated benefits. What should the program manager do?",
+    "opts": [
+      "A.Meet with the key stakeholder and perform a Monte Carlo analysis.",
+      "B.Update the risk register and assign the risk to the appropriate stakeholder.",
+      "C.Update the risk register and transfer the risk, resulting in cost savings.",
+      "D.Notify the sponsor of the risk and advise them to ask for a change order."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Update the risk register and assign the risk to the appropriate stakeholder.. The scenario requires the program manager to manage uncertainty at the program level rather than react informally. Update the risk register and assign the risk to the appropriate stakeholder. is the best response because it uses the established risk- management information and decision process to understand exposure, ownership, response actions, and implications for program objectives and benefits. This keeps the response integrated across components and ensures that action is proportional to the program-level impact."
+  },
+  {
+    "number": 52,
+    "q": "A program is operationalizing benefits but the CEO is concerned that the operational value of the program appears to be declining and might decide to cancel it. The sponsor has asked the program manager to immediately address the concerns to prevent program cancellation. What should the program manager do?",
+    "opts": [
+      "A.Develop a sustainment plan for benefits management beyond completion and delivery.",
+      "B.Review the budget analysis with the key stakeholders and obtain approval.",
+      "C.Engage with stakeholders to determine program expectation management.",
+      "D.Update the benefits management plan to determine if the program aligns with goals."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Update the benefits management plan to determine if the program aligns with goals.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Update the benefits management plan to determine if the program aligns with goals. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 53,
+    "q": "A program manager is leading a complex infrastructure program involving multiple predictive projects with interdependencies and shared resources. The program manager is part of the program governance board that oversees the program and ensures alignment with the organization's strategic objectives. What is the primary function of the program governance board?",
+    "opts": [
+      "A.Provide support to the project managers based on their alignment with the program standards and practices.",
+      "B.Communicate with the program stakeholders based on the stakeholder engagement plan.",
+      "C.Monitor and control the performance of the selected projects based on their alignment with the program plan.",
+      "D.Approve or reject the proposed projects based on their alignment with the program's vision and goals."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Approve or reject the proposed projects based on their alignment with the program's vision and goals.. Governance provides the decision framework that keeps the program aligned with organizational strategy and defines what can be approved, rejected, escalated, or redirected. Approve or reject the proposed projects based on their alignment with the program's vision and goals. best reflects that governance role because it focuses on oversight and decision authority at the program level rather than day-to-day project execution. The program manager should use governance mechanisms to maintain strategic alignment and ensure decisions are made by the appropriate authority."
+  },
+  {
+    "number": 54,
+    "q": "A program manager is concerned about the organization's ability to deliver a key program and decides to evaluate some external factors against program objectives. Which three considerations are needed for this evaluation? (Choose three.) Evaluating the organizational culture",
+    "opts": [
+      "A.Evaluating strategic alignment",
+      "B.Evaluating sustainability elements",
+      "C.Evaluating the political climate",
+      "D.Evaluating regulatory constraints"
+    ],
+    "correct": [
+      "B",
+      "D",
+      "E"
+    ],
+    "explanation": "The correct answer is B, D, E: Evaluating strategic alignment; Evaluating the political climate; Evaluating regulatory constraints. Strategic alignment, the political climate, and regulatory constraints are the most relevant considerations when evaluating external conditions that can affect the organization's ability to deliver the program. These factors can directly change priorities, approvals, feasibility, or the program's continuing strategic justification. Organizational culture and sustainability may also matter in broader analysis, but they do not represent the three best external considerations in this scenario."
+  },
+  {
+    "number": 55,
+    "q": "A program manager considers utilizing a program roadmap and evaluates its potential impact on guiding decision- making processes to better enable effective governance in a program. What purpose does the program manager aim to achieve by incorporating the program roadmap into the governance framework?",
+    "opts": [
+      "A.To present the program management plan to stakeholders",
+      "B.For stakeholder engagement and reporting program risks",
+      "C.Effective communication and collaboration at each stage",
+      "D.Show how benefits are delivered within major stages or milestones"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Show how benefits are delivered within major stages or milestones. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Show how benefits are delivered within major stages or milestones directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 56,
+    "q": "A high-profile customer has a program dashboard set up for immediate access to the status of a key program. The customer reports that the reported status is incorrect. What should the program manager do?",
+    "opts": [
+      "A.Incorporate program status reports to share status with the customer.",
+      "B.Compare the program status updates between the customer and the dashboard.",
+      "C.Ensure the program dashboard is set up with the appropriate customer access.",
+      "D.Validate that program updates are maintained in the program management information system."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Validate that program updates are maintained in the program management information system.. The program manager needs reliable, timely, and consistent information at the program level. Validate that program updates are maintained in the program management information system. best addresses the information-management need by improving how program status is consolidated, maintained, or communicated to stakeholders. This reduces delays and conflicting information and supports better decisions across components."
+  },
+  {
+    "number": 57,
+    "q": "A new executive sponsor joined the company last week and does not know the purpose of the program or why it should continue due to its significant monthly costs. The stakeholders are now concerned the sponsor will cancel the program without understanding its long-term strategic benefits. What should the program manager do?",
+    "opts": [
+      "A.Create an aggregated program delivery plan.",
+      "B.Create a profit forecast based on the component deliverables.",
+      "C.Engage the sponsor to share the roadmap with high-level benefits.",
+      "D.Review the benefits realization plan with the sponsor."
+    ],
+    "correct": [
+      "C"
+    ],
+    "explanation": "The correct answer is C: Engage the sponsor to share the roadmap with high-level benefits.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Engage the sponsor to share the roadmap with high-level benefits. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 58,
+    "q": "A program manager is responsible for large and complex construction projects through a governmental invitation bid. In the program initiation phase, the program manager must depict how benefits will be delivered in incremental releases. What should the program manager present to the stakeholders?",
+    "opts": [
+      "A.Program master schedule",
+      "B.Program benefits management plan",
+      "C.Program business case",
+      "D.Program roadmap"
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Program roadmap. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Program roadmap directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 59,
+    "q": "A customer service center has instituted a process improvement program to improve performance metrics across all services provided by the contact center system. The program team will need to work collaboratively across multiple functional units to deliver successful program benefits and improve overall key performance indicator (KPIs) related to customer satisfaction. What should the program manager do to benefit the organization?",
+    "opts": [
+      "A.Ensure the program team understands the goals and objectives delivered by the program.",
+      "B.Assign project managers to be responsible for the contact center's daily operations metrics.",
+      "C.Provide individual contact center team members with specific work instructions.",
+      "D.Assign project managers and work with functional managers to gain support of the program."
+    ],
+    "correct": [
+      "A"
+    ],
+    "explanation": "The correct answer is A: Ensure the program team understands the goals and objectives delivered by the program.. The program manager's focus is the realization and sustainment of program value, not only completion of component work. Ensure the program team understands the goals and objectives delivered by the program. directly connects the program's work, milestones, or measures to the benefits and business value expected by the organization. This is the strongest choice because program decisions should be driven by whether the intended outcomes and benefits are being delivered and remain aligned with strategic expectations."
+  },
+  {
+    "number": 60,
+    "q": "An organization is modernizing its IT platforms. Recently, the program manager has received complaints from users indicating that their required key features have not been incorporated into the system. What should the program manager do?",
+    "opts": [
+      "A.Share the program governance structure and the change management plan with the stakeholders.",
+      "B.Discuss barriers with senior management in delivering benefits and changes.",
+      "C.Identify ways to crash or fast-track the projects and share the changes with the stakeholders.",
+      "D.Meet with the program team to understand what is affecting the changes."
+    ],
+    "correct": [
+      "D"
+    ],
+    "explanation": "The correct answer is D: Meet with the program team to understand what is affecting the changes.. Meet with the program team to understand what is affecting the changes. is the strongest program-level response because it addresses the issue in an integrated way across components and supports coordinated decision making. It avoids acting only at the project level and keeps attention on program objectives, interdependencies, stakeholder needs, and expected outcomes."
+  },
+  {
+    "number": 61,
+    "q": "A program is aligned to the top strategic goal of a company for the upcoming fiscal year. Based on this information, how should the program manager align the program component projects and provide the value intended?",
+    "opts": [
+      "A.Monitor benefits realization for all components to ensure strategic alignment.",
+      "B.Define how the components' outputs and outcomes will contribute.",
+      "C.Ensure the components! outputs and outcomes are effectively communicated.",
+      "D.Associate all component efforts with the program's business case."
+    ],
+    "correct": [
+      "B"
+    ],
+    "explanation": "The correct answer is B: Define how the components' outputs and outcomes will contribute.. The decision must be based on continued alignment with organizational objectives and the value the program is expected to create. Define how the components' outputs and outcomes will contribute. is best because it provides the strategic basis for deciding whether the program or its components should proceed and how they contribute to the desired outcomes. Program-level decisions should remain traceable to strategy rather than be driven only by local project considerations."
+  },
+  {
+    "number": 62,
+    "q": "A program manager is working with program stakeholders to complete a benefits register in a program workshop. The information gathered from the workshop is about the expected benefits and the risks associated with these benefits. Which three key components should the program manager document during the workshop? (Choose three.) Key performance indicators (KPIs) and thresholds for evaluating benefits",
+    "opts": [
+      "A.Detailed descriptions for all the benefits and risks identified",
+      "B.Resources needed for each benefit to be delivered",
+      "C.Processes for measuring progress against the benefits plan",
+      "D.Risk assessment and probability for achieving those benefits"
+    ],
+    "correct": [
+      "A",
+      "D",
+      "E"
+    ],
+    "explanation": "The correct answer is A, D, E: A. Key performance indicators (KPIs) and thresholds for evaluating benefit achievement These belong in the benefits register because the register tracks how each benefit will be assessed. D. Processes for measuring progress against the benefits plan Among the available options, this is the closest fit for documenting how benefits will be tracked and monitored over time. E. Risk assessments and the probability of achieving the benefits This aligns with the register’s role in capturing risks and likelihood related to benefit realization. Why B is weaker: Detailed descriptions of all identified benefits and associated risks leans more toward plan-level documentation. The benefits register usually contains summarized, trackable benefit information rather than full detailed narrative descriptions. Why C is not correct: Resources required to deliver each benefit are generally handled in other program planning documents, not as a key benefits register component. So the corrected answer is A, D, and E."
+  }
+];
+
+let examQs = [];
+let currentIdx = 0;
+let userAnswers = {};
+let chosenCount = 175;
+let startTime;
+let timerInterval;
+
+function setCount(n) { chosenCount = n; startExam(); }
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startExam() {
+    examQs = shuffle([...ALL_QUESTIONS]).slice(0, chosenCount);
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('examScreen').style.display = 'flex';
+    startTime = Date.now();
+    timerInterval = setInterval(updateTimer, 1000);
+    renderQuestion();
+}
+
+function getFormattedTime(diffMs) {
+    const totalSecs = Math.floor(diffMs / 1000);
+    const h = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
+    const m = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
+    const s = (totalSecs % 60).toString().padStart(2, '0');
+    return h + ":" + m + ":" + s;
+}
+
+function updateTimer() {
+    const diff = Date.now() - startTime;
+    document.getElementById('timer').textContent = getFormattedTime(diff);
+}
+
+function renderQuestion() {
+    const q = examQs[currentIdx];
+    const isMulti = q.correct.length > 1;
+    document.getElementById('qNumber').textContent = "Question " + (currentIdx + 1) + " of " + examQs.length;
+    document.getElementById('qText').innerHTML = q.q + (isMulti ? "<br><small style='color:var(--p-blue); font-weight:bold;'>(Choose " + q.correct.length + " options)</small>" : "");
+    
+    const container = document.getElementById('options');
+    container.innerHTML = '';
+    
+    const currentSelection = userAnswers[currentIdx] || [];
+
+    q.opts.forEach(opt => {
+        const letter = opt.charAt(0);
+        const text = opt.substring(2);
+        const btn = document.createElement('div');
+        btn.className = 'option-btn';
+        if (currentSelection.includes(letter)) btn.classList.add('selected');
+        
+        btn.innerHTML = '<span class="opt-letter">' + letter + '</span><span>' + text + '</span>';
+        btn.onclick = () => selectOption(letter, isMulti, q.correct.length);
+        container.appendChild(btn);
+    });
+    
+    document.getElementById('btnBack').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+    const hasEnoughChoices = isMulti ? (currentSelection.length === q.correct.length) : (currentSelection.length > 0);
+    document.getElementById('btnNext').style.display = hasEnoughChoices ? 'block' : 'none';
+    document.getElementById('btnNext').textContent = currentIdx === examQs.length - 1 ? 'Finish' : 'Next';
+    window.scrollTo(0,0);
+}
+
+function selectOption(letter, isMulti, maxChoices) {
+    if (!userAnswers[currentIdx]) userAnswers[currentIdx] = [];
+    let selections = userAnswers[currentIdx];
+
+    if (!isMulti) {
+        userAnswers[currentIdx] = [letter];
+    } else {
+        const idx = selections.indexOf(letter);
+        if (idx > -1) {
+            selections.splice(idx, 1);
+        } else {
+            if (selections.length < maxChoices) {
+                selections.push(letter);
+            }
+        }
+    }
+    renderQuestion();
+}
+
+function nextQ() {
+    if (currentIdx < examQs.length - 1) {
+        currentIdx++;
+        renderQuestion();
+    } else {
+        finishExam();
+    }
+}
+
+function prevQ() {
+    if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+    }
+}
+
+function finishExam() {
+    const endTime = Date.now();
+    const timeSpentMs = endTime - startTime;
+    clearInterval(timerInterval);
+    
+    let correct = 0;
+    examQs.forEach((q, idx) => {
+        const userSelection = userAnswers[idx] || [];
+        const correctAnswers = q.correct;
+        const isMatch = userSelection.length === correctAnswers.length && userSelection.every(val => correctAnswers.includes(val));
+        if (isMatch) correct++;
+    });
+    
+    const score = Math.round((correct / examQs.length) * 100);
+    document.getElementById('examScreen').style.display = 'none';
+    document.getElementById('scoreScreen').style.display = 'flex';
+    document.getElementById('finalScore').textContent = score + "%";
+    
+    document.getElementById('scoreMeta').innerHTML = 
+        "Correct: <strong>" + correct + "</strong> / " + examQs.length + "<br>" +
+        "Time Elapsed: <strong>" + getFormattedTime(timeSpentMs) + "</strong><br>" +
+        "Result: <strong style='color:" + (score >= 70 ? "#166534" : "#991b1b") + "'>" + (score >= 70 ? "PASS" : "FAIL") + "</strong>";
+    
+    document.getElementById('scoreScreen').scrollTop = 0;
+}
+
+function showReview() {
+    const container = document.getElementById('reviewContainer');
+    const list = document.getElementById('reviewList');
+    const screen = document.getElementById('scoreScreen');
+    
+    container.style.display = 'block';
+    document.getElementById('btnShowReview').style.display = 'none';
+    document.getElementById('scoreHeading').textContent = 'Review Mode';
+    list.innerHTML = '';
+    
+    examQs.forEach((q, idx) => {
+        const userSelection = userAnswers[idx] || [];
+        const correctAnswers = q.correct;
+        const isMatch = userSelection.length === correctAnswers.length && userSelection.every(val => correctAnswers.includes(val));
+        
+        const card = document.createElement('div');
+        card.className = 'review-q-card';
+        
+        let optsHtml = '';
+        q.opts.forEach(opt => {
+            const letter = opt.charAt(0);
+            let stateClass = '';
+            if (correctAnswers.includes(letter)) stateClass = 'is-correct';
+            else if (userSelection.includes(letter) && !correctAnswers.includes(letter)) stateClass = 'user-wrong';
+            optsHtml += '<div class="review-opt ' + stateClass + '"><strong>' + letter + '</strong> ' + opt.substring(2) + '</div>';
+        });
+        
+        card.innerHTML = '<div class="status-tag ' + (isMatch ? 'status-correct' : 'status-wrong') + '">' + (isMatch ? 'Correct' : 'Incorrect') + '</div>' +
+            '<div style="font-weight: bold; margin-bottom: 15px;">Question ' + (idx + 1) + ': ' + q.q + '</div>' +
+            '<div class="review-opts">' + optsHtml + '</div>' +
+            '<div class="review-exp"><strong>Explanation:</strong> ' + (q.explanation || 'No explanation provided.') + '</div>';
+        list.appendChild(card);
+    });
+    
+    screen.scrollTop = 0;
+}
+
+
+
+
+</script>
+</body>
+</html>
