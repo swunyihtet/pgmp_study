@@ -1690,5 +1690,158 @@ function showReview() {
 
 
 </script>
+<!-- SEQUENTIAL PRACTICE MODE ADD-ON -->
+<style>
+.practice-feedback {
+    display: none;
+    margin-top: 25px;
+    padding: 18px;
+    border-radius: 6px;
+    line-height: 1.6;
+}
+
+.practice-feedback.correct {
+    background: #e8f5e9;
+    border: 1px solid #66bb6a;
+    color: #166534;
+}
+
+.practice-feedback.incorrect {
+    background: #ffebee;
+    border: 1px solid #ef5350;
+    color: #991b1b;
+}
+</style>
+
+<script>
+(function () {
+    let practiceMode = false;
+    let practiceLocked = false;
+
+    // Add Practice Mode button
+    const startScreen = document.getElementById("startScreen");
+
+    const practiceButton = document.createElement("button");
+    practiceButton.className = "btn-p";
+    practiceButton.textContent = "Practice Mode - Sequential";
+
+    practiceButton.style.cssText =
+        "padding:15px 35px;margin:15px;border:2px solid #004b8d;color:#004b8d;";
+
+    const launchButton = startScreen.querySelector(
+        'button[onclick="startExam()"]'
+    );
+
+    startScreen.insertBefore(practiceButton, launchButton);
+
+    // Add feedback area
+    const feedback = document.createElement("div");
+    feedback.id = "practiceFeedback";
+    feedback.className = "practice-feedback";
+
+    document.querySelector(".exam-body").appendChild(feedback);
+
+    // Save original functions
+    const originalStartExam = window.startExam;
+    const originalRenderQuestion = window.renderQuestion;
+    const originalSelectOption = window.selectOption;
+
+    // Start Practice Mode
+    practiceButton.onclick = function () {
+        practiceMode = true;
+        chosenCount = ALL_QUESTIONS.length;
+        originalStartExam();
+
+        examQs = [...ALL_QUESTIONS].sort(
+            (a, b) => a.number - b.number
+        );
+
+        currentIdx = 0;
+        userAnswers = {};
+
+        renderQuestion();
+    };
+
+    // Keep normal Exam Mode
+    window.startExam = function () {
+        practiceMode = false;
+        originalStartExam();
+    };
+
+    // Override question rendering
+    window.renderQuestion = function () {
+        practiceLocked = false;
+
+        originalRenderQuestion();
+
+        feedback.style.display = "none";
+        feedback.innerHTML = "";
+
+        if (practiceMode) {
+            const q = examQs[currentIdx];
+            const selected = userAnswers[currentIdx] || [];
+
+            if (selected.length === q.correct.length) {
+                showFeedback();
+            }
+        }
+    };
+
+    // Override answer selection
+    window.selectOption = function (
+        letter,
+        isMulti,
+        maxChoices
+    ) {
+        if (practiceMode && practiceLocked) {
+            return;
+        }
+
+        originalSelectOption(
+            letter,
+            isMulti,
+            maxChoices
+        );
+
+        if (practiceMode) {
+            const q = examQs[currentIdx];
+            const selected = userAnswers[currentIdx] || [];
+
+            if (selected.length === q.correct.length) {
+                showFeedback();
+            }
+        }
+    };
+
+    // Show correct answer and explanation
+    function showFeedback() {
+        const q = examQs[currentIdx];
+        const selected = userAnswers[currentIdx] || [];
+
+        const isCorrect =
+            selected.length === q.correct.length &&
+            selected.every(answer =>
+                q.correct.includes(answer)
+            );
+
+        feedback.className =
+            "practice-feedback " +
+            (isCorrect ? "correct" : "incorrect");
+
+        feedback.innerHTML =
+            "<strong>" +
+            (isCorrect ? "Correct" : "Incorrect") +
+            "</strong><br>" +
+            "<strong>Correct Answer: </strong>" +
+            q.correct.join(", ") +
+            "<br><br><strong>Explanation:</strong> " +
+            (q.explanation || "No explanation available.");
+
+        feedback.style.display = "block";
+        practiceLocked = true;
+    }
+})();
+</script>
+<!-- END PRACTICE MODE ADD-ON -->
 </body>
 </html>
